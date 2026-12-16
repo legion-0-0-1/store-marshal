@@ -1,0 +1,65 @@
+// The check that is running, if any. It belongs to the site rather than to a page, so people can
+// browse while it works.
+import { runAudit, normaliseStore, AuditError } from './engine/audit.js';
+import { FLOORS, CHECKS } from './engine/checks.js';
+import { createClient, saveReport } from './client.js';
+import { isProblem } from './figures.js';
+
+const listeners = new Set();
+export const onJob = (fn, signal) => { listeners.add(fn); signal?.addEventListener('abort', () => listeners.delete(fn)); };
+const tell = () => { for (const fn of [...listeners]) fn(job); };
+
+// status: 'running' | 'done' | 'failed'. `early` holds the report without speed, once it's ready.
+export let job = null;
+
+const KEY = 'running';
+const note = (host) => { try { if (host) sessionStorage.setItem(KEY, host); else sessionStorage.removeItem(KEY); } catch { /* storage is blocked */ } };
+export const interrupted = () => { try { return sessionStorage.getItem(KEY); } catch { return null; } };
+
+// Throws an AuditError straight away if the address can't be right.
+export function startJob(input) {
+  const host = normaliseStore(input);
+  stopJob();
+  const control = new AbortController();
+  const mine = job = {
+    host, control, status: 'running', began: Date.now(), ended: 0, done: 0, total: CHECKS.length, early: null, report: null, error: '',
+    floors: Object.fromEntries(FLOORS.map((f) => [f.id, { left: CHECKS.filter((c) => c.area === f.id).length, known: 0, problems: 0, blanks: 0 }])),
+  };
+  note(host);
+  const hear = (e) => {
+    if (job !== mine) return;
+    if (e.type === 'store') mine.landed = e.host;
+    if (e.type === 'early') mine.early = e.report;
+    if (e.type === 'check') {
+      const floor = mine.floors[e.result.area];
+      mine.done++;
+      floor.left--;
+      if (isProblem(e.result)) floor.problems++;
+      if (e.result.status === 'unknown') floor.blanks++; else floor.known++;
+    }
+    tell();
+  };
+  runAudit(host, createClient(control.signal), hear).then((report) => {
+    if (job !== mine) return;
+    saveReport(report);
+    Object.assign(mine, { status: 'done', report, ended: Date.now() });
+  }, (e) => {
+    if (job !== mine) return;
+    Object.assign(mine, { status: 'failed', error: e instanceof AuditError ? e.message : 'Something went wrong during the check. Try again.', ended: Date.now() });
+  }).then(() => { if (job === mine) { note(null); tell(); } });
+  tell();
+  return mine;
+}
+
+export function stopJob() {
+  if (!job) return;
+  const old = job;
+  job = null;
+  note(null);
+  if (old.status === 'running') old.control.abort();
+  tell();
+}
+
+export const jobClock = (j) => { const s = Math.floor(((j.ended || Date.now()) - j.began) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+export const floorNote = ({ left, known, problems, blanks }) => (left ? 'Checking' : !known ? 'Not measured' : problems ? `${problems} to look at` : blanks ? 'Partly measured' : 'All good');
+export const reportUrl = (j) => `/report?store=${encodeURIComponent(j.landed ?? j.host)}`;

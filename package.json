@@ -1,0 +1,23 @@
+{
+  "name": "store-marshal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rule-based audit for Shopify stores. No AI and no database.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env server.js",
+    "build": "node scripts/build-pages.js",
+    "setup": "node --env-file-if-exists=.env scripts/check-setup.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "chrome-launcher": "^1.2.3",
+    "lighthouse": "^13.8.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.174.0"
+  }
+}

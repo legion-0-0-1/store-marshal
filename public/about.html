@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About | Store Marshal</title>
+  <meta name="description" content="What Store Marshal is, how it works and what it can’t do.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,100..900&family=Hanken+Grotesk:wght@400..800&display=swap">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/building.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <link rel="stylesheet" href="/css/check.css">
+  <link rel="stylesheet" href="/css/report.css">
+  <script src="/js/theme.js"></script>
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="view" class="text">
+  <header class="site-head"><a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M16.0 4.0L20.1 11.4L28.4 13.0L22.6 19.1L23.6 27.5L16.0 23.9L8.4 27.5L9.4 19.1L3.6 13.0L11.9 11.4Z"/></g><g fill="currentColor"><circle cx="16.0" cy="4.0" r="2.1"/><circle cx="28.4" cy="13.0" r="2.1"/><circle cx="23.6" cy="27.5" r="2.1"/><circle cx="8.4" cy="27.5" r="2.1"/><circle cx="3.6" cy="13.0" r="2.1"/></g><path class="tick" d="M11.6 17.4l3.2 3.2 5.8-6.6" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Store Marshal</a><nav aria-label="Main"><a href="/check">Check a store</a><a href="/checks">What we check</a><a href="/#developer">Need a developer?</a></nav></header>
+  <main id="main" class="page">
+
+<h1>About Store Marshal</h1>
+<p class="lead">A marshal keeps order and makes sure everything is as it should be. This one inspects Shopify stores.</p>
+<h2>How it works</h2>
+<p>You enter a store address. Store Marshal opens the same public pages any visitor can see, runs Google’s Lighthouse on the homepage, asks Google what real Chrome visitors have experienced there, and compares everything with a list of fixed rules. It doesn’t use AI.</p>
+<h2>How to read a result</h2>
+<p>Treat it as a list of things to look at. Some stores have good reasons to break a rule, and some results can be wrong when a theme is built in an unusual way. Look at the page yourself before you change anything.</p>
+<p>Lab speed results move a little between runs, even when nothing on the store has changed. Compare a few runs before you decide a fix has worked.</p>
+<h2>Who runs it</h2>
+<p><a href="https://dilpreet-singh.vercel.app/" target="_blank" rel="noopener">Legion (Dilpreet Singh)</a> made Store Marshal and runs it. Legion is the name Dilpreet Singh works under as a web and Shopify developer. If you’d like a fix done for you, <a href="https://dilpreet-singh.vercel.app/contact" target="_blank" rel="noopener">get in touch</a>.</p>
+<h2>If you own a store</h2>
+<p>A check asks for about 40 public pages and loads the homepage once in a test browser, and only when someone asks for it. Store Marshal never logs in, adds to a cart or places an order. Its page requests identify themselves as “StoreMarshal”, and if your store blocks them, the check stops.</p>
+<h2>Contact</h2><p>Questions or corrections? <a href="https://dilpreet-singh.vercel.app/contact" target="_blank" rel="noopener">Write to Legion</a>.</p>
+  </main>
+  <footer class="site-foot">
+    <p>Made and run by <a href="https://dilpreet-singh.vercel.app/" target="_blank" rel="noopener">Legion (Dilpreet Singh)</a>.<br>Independent, and not affiliated with Shopify or Google.</p>
+    <nav aria-label="Footer"><a href="/check">Check a store</a><a href="/checks">What we check</a><a href="/about">About</a><a href="/privacy">Privacy</a></nav>
+    <label>Colours <select id="theme"><option value="system">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  </footer>
+  </div>
+  <aside id="dock" class="dock" aria-label="Running check" hidden></aside>
+  <div class="doors" aria-hidden="true"><i></i><i></i></div>
+</body>
+</html>

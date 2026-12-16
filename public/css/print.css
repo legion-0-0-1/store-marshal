@@ -1,0 +1,32 @@
+/* Downloaded reports: every floor in order, always in light colours, then the detail. */
+:root { color-scheme: light; }
+body.saved { display: block; height: auto; overflow: visible; background: #fff; --ground: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.saved .floor { position: relative; inset: auto; min-height: 100vh; grid-template-columns: clamp(260px, 27vw, 400px) minmax(0, 1fr); }
+.saved .wall, .saved .stage { overflow: visible; }
+.saved .wall-by { margin-top: auto; padding-top: 24px; font-size: .95rem; }
+.saved .details { padding: 48px clamp(20px, 5vw, 72px); max-width: 1240px; margin: auto; }
+.saved .details > h1 { font-size: 4rem; margin-bottom: 28px; }
+.saved .detail { padding: 24px 0 30px; border-top: 2px solid #22122B; } .saved .detail .detail-title { font-size: 1.9rem; max-width: 26em; } .saved .detail-top { margin: 0 0 10px; } .saved .detail h3 { margin: 16px 0 6px; } .saved .detail p, .saved .detail ol { max-width: 72ch; }
+.saved .closing { padding: 24px clamp(20px, 5vw, 72px) 48px; max-width: 1240px; margin: auto; color: var(--soft); font-size: .92rem; }
+@media screen and (max-width: 860px) { .saved .floor { display: block; min-height: 0; } }
+
+/* The print window. These rules also apply on screen there, so what is measured is what prints. */
+@page { size: A4 landscape; margin: 0; }
+@page detail { size: A4 landscape; margin: 12mm 14mm; }
+@media print { .saved .floor { break-after: page; } }
+html:has(> .paper) { font-size: 12.5px; } /* so everything sized in rem shrinks with the paper */
+body.paper { font-size: 1rem; width: 297mm; }
+.paper .floor { display: grid; height: 209.5mm; min-height: 0; grid-template-columns: 78mm minmax(0, 1fr); overflow: hidden; }
+.paper .wall { display: flex; padding: 10mm 8mm 8mm; } .paper .numeral { font-size: 58mm; margin: .06em 0 .16em -.03em; }
+.paper .wall h1:not(.fit) { font-size: 13mm; } .paper .wall-question { font-size: 1.1em; } .paper .wall-verdict { font-size: 1.9em; margin-top: 5mm; } .paper .wall-first { font-size: 1.1em; }
+.paper .stage-in { padding: 10mm 11mm 4mm; gap: 6.5mm; max-width: none; } .paper .fig h2 { font-size: 2em; } .paper .fig figcaption { margin-bottom: 3mm; }
+.paper .scores { grid-template-columns: repeat(4, minmax(0, 1fr)); } .paper .phone { width: 40mm; } .paper .minis { grid-template-columns: repeat(3, 1fr); } .paper .mini { padding: 3mm 4mm; }
+.paper .vitals { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6mm; } .paper .vital-value, .paper .score strong { font-size: 3.6em; } .paper .vital-blank { min-height: 28mm; }
+.paper .total { font-size: 5.4em; margin-bottom: 4mm; } .paper .weigh { grid-template-columns: 1fr 1fr; } .paper .bars { gap: 2.4mm; } .paper .bar-track { height: 4mm; }
+.paper .film li { max-width: 23mm; } .paper .leaf-door { height: 32mm; max-width: 28mm; } .paper td, .paper th { padding-block: 1.6mm; }
+.paper .finding { min-height: 0; padding-block: 1.7mm; } .paper .ranked .finding { min-height: 0; } .paper .rank { font-size: 2.1em; } .paper .ranked strong { font-size: 1.05em; }
+.paper .details { page: detail; padding: 0; max-width: none; columns: 2; column-gap: 12mm; } .paper .details > h1 { column-span: all; font-size: 13mm; margin-bottom: 6mm; }
+.paper .detail { padding: 4mm 0 5mm; } .paper .detail h2, .paper .detail h3, .paper .detail-top { break-after: avoid; } .paper .detail pre, .paper .detail li, .paper .detail-top { break-inside: avoid; }
+.paper .detail .detail-title { font-size: 1.9em; } .paper .detail pre { font-size: .84em; padding: 3mm; } .paper .tag { font-size: 1.2em; }
+.paper .closing { page: detail; padding: 4mm 0 0; max-width: none; }
+.paper .trend-grid { gap: 3mm; } .paper .trend-grid .trend-plot { height: 24mm; }

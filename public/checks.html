@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What we check | Store Marshal</title>
+  <meta name="description" content="Every Store Marshal check, the limit it uses and why it matters to shoppers.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,100..900&family=Hanken+Grotesk:wght@400..800&display=swap">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/building.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <link rel="stylesheet" href="/css/check.css">
+  <link rel="stylesheet" href="/css/report.css">
+  <script src="/js/theme.js"></script>
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="view" class="text">
+  <header class="site-head"><a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M16.0 4.0L20.1 11.4L28.4 13.0L22.6 19.1L23.6 27.5L16.0 23.9L8.4 27.5L9.4 19.1L3.6 13.0L11.9 11.4Z"/></g><g fill="currentColor"><circle cx="16.0" cy="4.0" r="2.1"/><circle cx="28.4" cy="13.0" r="2.1"/><circle cx="23.6" cy="27.5" r="2.1"/><circle cx="8.4" cy="27.5" r="2.1"/><circle cx="3.6" cy="13.0" r="2.1"/></g><path class="tick" d="M11.6 17.4l3.2 3.2 5.8-6.6" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Store Marshal</a><nav aria-label="Main"><a href="/check">Check a store</a><a href="/checks">What we check</a><a href="/#developer">Need a developer?</a></nav></header>
+  <main id="main" class="page">
+
+<h1>What we check</h1>
+<p class="lead">Store Marshal runs 27 checks. Each one is a fixed rule with a published limit, so the same store data always gives the same result.</p>
+<p>A problem is rated low, medium or high. The rating reflects how far past the limit the store is and how directly a shopper would notice. Where Google publishes a limit we use it, and where we chose our own, we say so.</p>
+<p>We read the homepage, up to 1,000 products, six product pages spread across the catalogue and up to two collection pages. Problems elsewhere in the store won’t show up. If a store refuses some of our requests, the report says it is incomplete.</p>
+<h2>Speed metrics</h2>
+<div class="scroll"><table><thead><tr><th>Metric</th><th>What it tells you</th><th>Good</th><th>Poor</th></tr></thead><tbody>
+<tr><th>Largest Contentful Paint (LCP)</th><td>How long until the main picture or headline appears.</td><td>up to 2.5 s</td><td>over 4.0 s</td></tr>
+<tr><th>Interaction to Next Paint (INP)</th><td>How long the page takes to react when someone taps.</td><td>up to 200 ms</td><td>over 500 ms</td></tr>
+<tr><th>Cumulative Layout Shift (CLS)</th><td>How much the page jumps around while it loads.</td><td>up to 0.10</td><td>over 0.25</td></tr>
+<tr><th>First Contentful Paint (FCP)</th><td>How long the screen stays blank.</td><td>up to 1.8 s</td><td>over 3.0 s</td></tr>
+<tr><th>Time to First Byte (TTFB)</th><td>How long the server takes to start sending the page.</td><td>up to 800 ms</td><td>over 1.8 s</td></tr>
+<tr><th>Total Blocking Time (TBT)</th><td>How long the page is too busy to react while it loads.</td><td>up to 200 ms</td><td>over 600 ms</td></tr>
+<tr><th>Speed Index (SI)</th><td>How quickly the first screen fills in.</td><td>up to 3.4 s</td><td>over 5.8 s</td></tr>
+</tbody></table></div>
+<p>Speed is measured with Lighthouse, Google’s own testing tool, on a simulated mid-range phone with a slow connection. Where Google has enough data from real Chrome visitors, the rating uses that instead. INP can only come from real visitors.</p>
+<p>The Visitors floor uses the Chrome UX Report, which Google updates every Monday. Each point covers 28 days, and we ask for up to 40 weeks.</p>
+<p>These are the phone limits. If you also run the computer test, its lab results are held to Lighthouse’s stricter computer limits.</p>
+<h2 class="floor-head floor-loading"><span>1</span>Loading</h2><p>How long until shoppers see something?</p><h3>First thing appears</h3><p>A blank screen feels like a broken link. The sooner anything appears, the more willing people are to wait for the rest.</p><p class="fine">Passes at 1.8 s or less. High above 3 s. Google’s limits for First Contentful Paint (FCP).</p>
+<h3>Page fills in</h3><p>This follows the whole first screen, not one moment. A high number means shoppers watch the page assemble itself.</p><p class="fine">Passes at 3.4 s or less. High above 5.8 s. Lighthouse limits for Speed Index on mobile.</p>
+<h3>Server answers</h3><p>Nothing can load until the store answers, so a slow start delays everything after it.</p><p class="fine">Passes at 800 ms or less, medium above that. Google’s suggested limit for Time to First Byte, measured once from where this tool runs.</p>
+<h2 class="floor-head floor-vitals"><span>2</span>Vitals</h2><p>Does it meet Google’s Core Web Vitals?</p><h3>Main content appears</h3><p>Until the main picture or headline appears, a visitor is looking at an unfinished page and can easily leave.</p><p class="fine">Passes at 2.5 s or less. High above 4 s. These are Google’s Core Web Vitals limits for Largest Contentful Paint (LCP).</p>
+<h3>Reacts to a tap</h3><p>When a tap does nothing for half a second, people tap again or give up. It matters most on menus, size pickers and Add to cart.</p><p class="fine">Passes at 200 ms or less. High above 500 ms. Google’s Core Web Vitals limits for Interaction to Next Paint (INP). Only real visitors can produce this number.</p>
+<h3>Page stays still</h3><p>When things move during loading, people lose their place or tap the wrong button.</p><p class="fine">Passes at 0.1 or less. High above 0.25. Google’s Core Web Vitals limits for Cumulative Layout Shift (CLS).</p>
+<h3>Free to react</h3><p>A page can look ready but ignore taps because code is still running. Shoppers read that as broken.</p><p class="fine">Passes at 200 ms or less. High above 600 ms. Lighthouse limits for Total Blocking Time (TBT) on mobile.</p>
+<h2 class="floor-head floor-visitors"><span>3</span>Visitors</h2><p>What have real shoppers been getting, week by week?</p><h3>Core Web Vitals pass</h3><p>This is what Chrome recorded for people who really visited, on their own phones and connections. It’s also the data Google uses when it looks at page experience.</p><p class="fine">Passes when LCP, INP and CLS are all good for at least 75% of phone visits, which is how Google assesses a site. High if any of them is rated poor.</p>
+<h3>Holding steady or better</h3><p>Stores slow down gradually as apps, tracking and bigger images pile up. A trend catches it before shoppers complain.</p><p class="fine">Compares the latest phone figures with 12 weeks earlier. Low when LCP, INP or CLS is over 10% worse, medium when that also pushes it into a worse rating. This is our own limit.</p>
+<h3>Instant back button</h3><p>Shoppers hop between a collection and its products all the time. When Back has to load the page again, browsing feels like hard work.</p><p class="fine">Low when the Back button makes up at least 5% of phone visits and fewer than half of those open instantly. This is our own limit.</p>
+<h2 class="floor-head floor-weight"><span>4</span>Weight</h2><p>What does a phone have to download?</p><h3>Page download size</h3><p>Heavy pages are slow on weak connections and use up visitors’ mobile data.</p><p class="fine">Passes at 3 MB or less. High above 6 MB. This is our own limit, not an official one.</p>
+<h3>Outside scripts</h3><p>Each chat box, tracker or pop-up adds code from another company, and each one can slow the store down.</p><p class="fine">Passes at 10 or fewer script files from outside Shopify in the homepage code. Medium above 25. This is our own limit.</p>
+<h2 class="floor-head floor-products"><span>5</span>Products</h2><p>Does every product give people enough to decide?</p><h3>Product descriptions</h3><p>Shoppers can’t pick the product up, so the description has to answer their questions. Search engines rely on it too.</p><p class="fine">Flags products with no description or fewer than 20 words. High when 10% or more have none, medium at 2%.</p>
+<h3>Product photos</h3><p>A product without a photo looks unfinished, and it’s easy to skip.</p><p class="fine">Flags products with no photo. High when 5% or more have none.</p>
+<h3>More than one photo</h3><p>A second angle, a close-up or a photo in use answers questions that words can’t.</p><p class="fine">Flags products with a single photo. Low when 25% or more have only one, medium at 60%.</p>
+<h3>Sold-out products</h3><p>Finding something you like and then learning you can’t have it is frustrating, especially when it keeps happening.</p><p class="fine">Flags products where every option is sold out. Low at 10% or more, medium at 30%.</p>
+<h2 class="floor-head floor-search"><span>6</span>Search</h2><p>How does the store look in search results?</p><h3>Visible to search</h3><p>A blocked page won’t appear in Google, however good it is.</p><p class="fine">High if the homepage or any product page we read is marked noindex.</p>
+<h3>Page titles</h3><p>The title is usually the link people see in Google. If titles repeat, people can’t tell your pages apart.</p><p class="fine">Each page we read needs its own title. Low when under half have a problem, medium at half or more.</p>
+<h3>Search descriptions</h3><p>Google often shows this text under your link. Without it, Google picks a piece of the page for you.</p><p class="fine">Each page we read needs its own meta description. Low when under half have a problem, medium at half or more.</p>
+<h3>Image descriptions</h3><p>Screen readers read this text aloud to blind shoppers, and Google Images uses it to understand the picture.</p><p class="fine">Flags images with no alt attribute, and product photos with empty alt text. Low below 20% of images, medium at 20% or more.</p>
+<h3>Main headings</h3><p>The main heading tells visitors and search engines what the page is about.</p><p class="fine">Each page we read needs an H1 heading. Low whenever one is missing.</p>
+<h3>Google product data</h3><p>This hidden data lets Google show your price and stock status directly in search results.</p><p class="fine">Product pages we read need schema.org Product data in the page code. Medium when it is missing.</p>
+<h2 class="floor-head floor-trust"><span>7</span>Trust</h2><p>Can a first-time buyer find what reassures them?</p><h3>Returns policy</h3><p>People buying from you for the first time want to know what happens if it goes wrong.</p><p class="fine">High when there is no returns or refund page at Shopify’s standard address or linked from the homepage.</p>
+<h3>Shipping details</h3><p>Shoppers want to know the cost and delivery time before they reach checkout.</p><p class="fine">Medium when there is no shipping page at Shopify’s standard address or linked from the homepage.</p>
+<h3>Way to get in touch</h3><p>Being reachable shows there is a real business behind the store.</p><p class="fine">Medium when the homepage has no contact link, email or phone number, and /pages/contact doesn’t exist.</p>
+<h3>Privacy policy</h3><p>You collect names, addresses and emails. Many places legally require you to explain how you use them.</p><p class="fine">Medium when there is no privacy page at Shopify’s standard address or linked from the homepage.</p>
+<h3>Working links</h3><p>A dead end makes a store feel neglected, and the visitor may not look any further.</p><p class="fine">Tests up to 24 links from the homepage. Medium for one or two broken links, high for three or more.</p>
+  </main>
+  <footer class="site-foot">
+    <p>Made and run by <a href="https://dilpreet-singh.vercel.app/" target="_blank" rel="noopener">Legion (Dilpreet Singh)</a>.<br>Independent, and not affiliated with Shopify or Google.</p>
+    <nav aria-label="Footer"><a href="/check">Check a store</a><a href="/checks">What we check</a><a href="/about">About</a><a href="/privacy">Privacy</a></nav>
+    <label>Colours <select id="theme"><option value="system">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  </footer>
+  </div>
+  <aside id="dock" class="dock" aria-label="Running check" hidden></aside>
+  <div class="doors" aria-hidden="true"><i></i><i></i></div>
+</body>
+</html>

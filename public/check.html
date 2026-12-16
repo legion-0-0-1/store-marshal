@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check a store | Store Marshal</title>
+  <meta name="description" content="Enter a Shopify store address to check its speed, products, search listing and trust pages.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,100..900&family=Hanken+Grotesk:wght@400..800&display=swap">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/building.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <link rel="stylesheet" href="/css/check.css">
+  <link rel="stylesheet" href="/css/report.css">
+  <script src="/js/theme.js"></script>
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="view" class="check">
+  <div class="check-side">
+    <header class="site-head"><a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M16.0 4.0L20.1 11.4L28.4 13.0L22.6 19.1L23.6 27.5L16.0 23.9L8.4 27.5L9.4 19.1L3.6 13.0L11.9 11.4Z"/></g><g fill="currentColor"><circle cx="16.0" cy="4.0" r="2.1"/><circle cx="28.4" cy="13.0" r="2.1"/><circle cx="23.6" cy="27.5" r="2.1"/><circle cx="8.4" cy="27.5" r="2.1"/><circle cx="3.6" cy="13.0" r="2.1"/></g><path class="tick" d="M11.6 17.4l3.2 3.2 5.8-6.6" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Store Marshal</a><nav aria-label="Main"><a href="/check">Check a store</a><a href="/checks">What we check</a><a href="/#developer">Need a developer?</a></nav></header>
+    <main id="main">
+      <form id="form" action="/check" novalidate>
+        <h1><label for="store">Which store should we inspect?</label></h1>
+        <div class="field">
+          <input id="store" name="store" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourstore.com" aria-describedby="error hint">
+          <button class="button big" type="submit">Check store</button>
+        </div>
+        <p id="error" class="error" role="alert"></p>
+        <p id="hint" class="hint">It takes about a minute and reads public pages only. No login, no app to install.</p>
+        <p id="ready" hidden><a class="button quiet"></a></p>
+      </form>
+      <section id="run" hidden aria-labelledby="run-title">
+        <h1 id="run-title" tabindex="-1"></h1>
+        <p class="lead" id="doing" aria-live="polite"></p>
+        <p class="clock"><span id="clock">0:00</span><span id="count"></span></p>
+        <p class="actions"><a class="button" id="open" hidden>Open report</a><a class="button" id="early" hidden>See first results</a><a class="button quiet" id="browse" href="/">Minimise and look around</a><button class="button plain" type="button" id="stop">Cancel</button></p>
+        <p class="hint" id="meanwhile">The check keeps going in a small bar while you look around. Or stay and run the lift: pick the floors where people are waiting.</p>
+      </section>
+    </main>
+    <footer class="site-foot">
+    <p>Made and run by <a href="https://dilpreet-singh.vercel.app/" target="_blank" rel="noopener">Legion (Dilpreet Singh)</a>.<br>Independent, and not affiliated with Shopify or Google.</p>
+    <nav aria-label="Footer"><a href="/check">Check a store</a><a href="/checks">What we check</a><a href="/about">About</a><a href="/privacy">Privacy</a></nav>
+    <label>Colours <select id="theme"><option value="system">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  </footer>
+  </div>
+  <div class="check-building" id="building"></div>
+  </div>
+  <aside id="dock" class="dock" aria-label="Running check" hidden></aside>
+  <div class="doors" aria-hidden="true"><i></i><i></i></div>
+</body>
+</html>
