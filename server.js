@@ -11,7 +11,7 @@ import { lighthouse } from './src/lighthouse.js';
 
 const PUBLIC = fileURLToPath(new URL('./public', import.meta.url));
 const PORT = Number(process.env.PORT) || 4600;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8' };
 
 // Refuse addresses that point back into this computer or its network.
 const reserved = new BlockList();

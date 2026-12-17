@@ -1,5 +1,5 @@
-// The store as a building: one coloured storey per topic, and a lift that serves them.
-// Shoppers wait on the floors. The lift runs itself until someone takes over by picking a floor.
+// The website as a building: one coloured storey per topic, and a lift that serves them.
+// Visitors wait on the floors. The lift runs itself until someone takes over by picking a floor.
 import { h, svg, calm } from './dom.js';
 import { FLOORS } from './engine/checks.js';
 
@@ -15,7 +15,7 @@ const SCENES = {
     svg('path', { class: 'ink swing', d: 'M60 104L120 98V110Z' }), svg('circle', { class: 'ink', cx: 120, cy: 104, r: 8 })),
   visitors: () => scene(svg('path', { class: 'line', d: 'M8 8V110H232' }), svg('path', { class: 'line thick plotline', pathLength: 1, d: 'M14 78L50 82 86 74 122 80 150 50 186 36 226 28' }), svg('circle', { class: 'ink', cx: 226, cy: 28, r: 8 })),
   weight: () => scene(svg('g', { class: 'tip' }, r(30, 56, 180, 5, 'ink'), [[44, 34], [80, 22], [104, 22]].map(([x, s]) => r(x, 56 - s, s, s, 'ink')), r(148, 4, 52, 52, 'line')), svg('path', { class: 'ink', d: 'M120 61L140 108H100Z' })),
-  products: () => scene([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => r(6 + (i % 6) * 39, 12 + Math.floor(i / 6) * 50, 32, 42, i === 4 || i === 9 ? 'line blink' : 'ink'))),
+  access: () => scene(svg('path', { class: 'ink', d: 'M6 110H234V58Z' }), svg('g', { class: 'climb' }, svg('circle', { class: 'line wheel', cx: 60, cy: 76, r: 15 }), svg('path', { class: 'line wheel', d: 'M50 40V64H70L80 84' }), svg('circle', { class: 'ink', cx: 50, cy: 27, r: 8 }))),
   search: () => scene(r(6, 8, 228, 28, 'line', { rx: 14 }), svg('circle', { class: 'line', cx: 24, cy: 21, r: 5 }), svg('line', { class: 'line', x1: 28, y1: 25, x2: 32, y2: 29 }), r(42, 18, 90, 8, 'ink type'), r(6, 54, 150, 10, 'ink'), r(6, 72, 210, 6, 'ink faint'), r(6, 84, 180, 6, 'ink faint'), r(6, 96, 120, 6, 'ink faint')),
   trust: () => scene([0, 1, 2, 3].map((i) => [r(6 + i * 60, 10, 48, 100, 'line'), i === 2 ? null : svg('path', { class: 'line thick tick', vars: { '--i': i }, d: `M${18 + i * 60} 60l8 9 16-20` }), i === 2 && svg('circle', { class: 'ink', cx: 46 + i * 60, cy: 62, r: 3 })])),
 };
@@ -29,7 +29,7 @@ const person = (cls, outfit = 0, bag = false) => svg('svg', { class: cls, viewBo
 
 const RIDE = 560, PATIENCE = 9000, CROWD = 5;
 
-// onscore({ served, left, playing }) hears about every shopper. signal stops everything.
+// onscore({ served, left, playing }) hears about every visitor. signal stops everything.
 export function building({ signal, onscore = () => {}, onpick = () => {} } = {}) {
   const cab = h('div', { class: 'cab' }, marshal(), h('i', {}), h('i', {}));
   const car = h('div', { class: 'car', 'aria-hidden': 'true' }, cab);
@@ -88,13 +88,13 @@ export function building({ signal, onscore = () => {}, onpick = () => {} } = {})
     const free = FLOORS.filter((f) => f.id !== here && waiting.filter((w) => w.floor === f.id).length < 2);
     if (!free.length || waiting.length >= CROWD) return;
     const floor = free[Math.floor(Math.random() * free.length)].id;
-    const who = h('span', { class: 'shopper', vars: { '--wait': `${PATIENCE}ms` } }, person('', Math.floor(Math.random() * OUTFITS.length), Math.random() > 0.5), h('i', {}));
+    const who = h('span', { class: 'guest', vars: { '--wait': `${PATIENCE}ms` } }, person('', Math.floor(Math.random() * OUTFITS.length), Math.random() > 0.5), h('i', {}));
     rows.get(floor).queue.append(who);
     waiting.push({ floor, el: who, age: 0 });
   }
   function leave(w) {
     waiting.splice(waiting.indexOf(w), 1);
-    w.el.classList.add('leaving-shop');
+    w.el.classList.add('leaving-hall');
     setTimeout(() => w.el.remove(), 700);
     score.left++;
     tally();

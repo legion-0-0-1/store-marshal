@@ -1,30 +1,23 @@
-// The example report: a made-up store run through the real checks, so it always matches what a live report looks like.
+// The example report: a made-up bicycle workshop run through the real checks, so it always matches what a live report looks like.
 import { runAudit } from './engine/audit.js';
 
-const HOST = 'yourstore.example';
-const KINDS = ['Linen shirt', 'Canvas tote', 'Wool beanie', 'Denim apron', 'Cotton scarf', 'Leather belt', 'Rain jacket', 'Knit socks'];
-const COLOURS = ['Navy', 'Rust', 'Moss', 'Sand', 'Plum', 'Slate', 'Cream', 'Black', 'Clay', 'Sky', 'Fern'];
-const copy = 'Cut from heavyweight cloth and finished by hand, with reinforced seams and a relaxed fit that softens over time. Machine wash cold, hang to dry. Made in small batches. ';
+const HOST = 'yoursite.example';
+const PAGES = {
+  '/': ['Pedal & Co | Bicycle repairs and servicing', 'Same-day bicycle repairs, from punctures to full services. Book online or walk in.'],
+  '/services': ['Services | Pedal & Co', 'Every repair we offer, how long it takes and what it costs.'],
+  '/prices': ['Pedal & Co', ''],
+  '/guides/fix-a-puncture': ['How to fix a puncture | Pedal & Co', 'Six steps, two tyre levers and about ten minutes.'],
+  '/about-us': ['About us | Pedal & Co', 'Three mechanics, one workshop, open since 2014.'],
+  '/book': ['Pedal & Co', ''],
+  '/contact': ['Contact | Pedal & Co', ''],
+};
+const LINKS = [['/services', 'Services'], ['/prices', 'Prices'], ['/guides/fix-a-puncture', 'Fix a puncture'], ['/about-us', 'About us'], ['/book', 'Book a repair'], ['/contact', 'Contact'], ['/winter-offer', 'Winter offer'], ['/guides/choose-a-lock', 'Choose a lock'], ['/guides/clean-a-chain', 'Clean a chain'], ['/reviews', 'Reviews'], ['/gift-cards', 'Gift cards'], ['/jobs', 'Work with us']];
+const TOOLS = ['reviews', 'popups', 'chat', 'booking', 'tracking', 'heatmap', 'maps', 'timer', 'social', 'survey', 'calls', 'ads'];
 
-const products = COLOURS.flatMap((colour, c) => KINDS.map((kind, k) => {
-  const n = c * KINDS.length + k, title = `${colour} ${kind.toLowerCase()}`;
-  return {
-    title, handle: title.replaceAll(' ', '-'), body_html: n % 9 === 4 ? '' : n % 13 === 6 ? '<p>Soft and warm.</p>' : `<p>${copy}</p>`,
-    images: Array.from({ length: n === 30 ? 0 : n % 6 === 1 ? 1 : 4 }, (_, i) => ({ src: `https://cdn.shopify.com/${title.replaceAll(' ', '-')}-${i}.jpg` })),
-    variants: [{ available: n % 11 !== 3 }],
-  };
-}));
-const LINKS = [['/collections/shirts', 'Shirts'], ['/collections/bags', 'Bags'], ['/pages/our-story', 'Our story'], ['/pages/size-guide', 'Size guide'], ['/pages/summer-sale', 'Summer sale'], ['/pages/gift-cards', 'Gift cards'], ['/pages/stockists', 'Stockists'], ['/pages/care', 'Care guide'], ['/pages/journal', 'Journal'], ['/pages/repairs', 'Repairs']];
-
-const html = (title, description, body, head = '') => `<html><head><title>${title}</title>${description ? `<meta name="description" content="${description}">` : ''}${head}</head><body>${body}<script src="https://cdn.shopify.com/theme.js"></script></body></html>`;
 function page(path) {
-  if (path === '/') {
-    return html('Yourstore | Everyday clothes, made to last', 'Hard-wearing shirts, bags and layers made in small batches. Free returns for 30 days.', `<h1>Made to last</h1>${LINKS.map(([href, text]) => `<a href="${href}">${text}</a>`).join('')}<img src="/cdn/shop/hero.jpg"><img src="/cdn/shop/banner.jpg" alt="Two people folding linen shirts">`,
-      ['reviews', 'popups', 'chat', 'loyalty', 'tracking', 'heatmap', 'upsell', 'timer', 'social', 'quiz', 'bundles', 'ads'].map((n) => `<script src="https://${n}.widgets.example/app.js"></script>`).join(''));
-  }
-  const name = path.split('/').pop().replaceAll('-', ' '), product = path.startsWith('/products/');
-  const n = products.findIndex((p) => path.endsWith(`/${p.handle}`));
-  return html(`${name[0].toUpperCase()}${name.slice(1)} | Yourstore`, n % 3 === 0 || !product ? `${name[0].toUpperCase()}${name.slice(1)}, made in small batches from heavyweight cloth.` : '', `<h1>${name}</h1>`, product ? '<script type="application/ld+json">{"@type":"Product"}</script>' : '');
+  const [title, description] = PAGES[path] ?? [`${path} | Pedal & Co`, ''], home = path === '/';
+  return `<html lang="en"><head><title>${title}</title><meta name="viewport" content="width=device-width, initial-scale=1">${description ? `<meta name="description" content="${description}">` : ''}${home ? `<meta property="og:title" content="${title}">${TOOLS.map((n) => `<script src="https://${n}.widgets.example/app.js"></script>`).join('')}` : ''}</head>
+    <body>${path === '/prices' ? '' : `<h1>${title.split(' | ')[0]}</h1>`}${home ? `${LINKS.map(([href, text]) => `<a href="${href}">${text}</a>`).join('')}<img src="/img/workshop.jpg"><img src="/img/team.jpg" alt="Three mechanics at a workbench">` : `<img src="/img${path}.jpg" alt="${title}">`}</body></html>`;
 }
 
 // Simple drawings stand in for the test browser's screenshots.
@@ -33,14 +26,34 @@ const screen = (step) => {
   const parts = [r(0, 0, 120, 250, '#fff'), step > 1 && r(8, 10, 46, 8, '#22122B') + r(96, 10, 16, 8, '#22122B'), step > 3 && r(8, 130, 88, 10, '#22122B') + r(8, 146, 60, 10, '#22122B') + r(8, 166, 44, 14, '#2A4BE8'), step > 5 && r(0, 28, 120, 92, '#84CDF6') + '<circle cx="60" cy="66" r="18" fill="#22122B"/><path d="M28 120c0-28 64-28 64 0z" fill="#22122B"/>', step > 6 && r(8, 194, 49, 56, '#FF9EC6') + r(63, 194, 49, 56, '#F6D93B')];
   return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 250">${parts.filter(Boolean).join('')}</svg>`)}`;
 };
+const wideScreen = (step) => {
+  const r = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+  const parts = [r(0, 0, 250, 174, '#fff'), step > 1 && r(12, 9, 46, 8, '#22122B') + r(150, 10, 24, 5, '#22122B') + r(182, 10, 24, 5, '#22122B') + r(214, 10, 24, 5, '#22122B'), step > 2 && r(12, 44, 84, 12, '#22122B') + r(12, 62, 62, 12, '#22122B') + r(12, 86, 44, 14, '#2A4BE8'),
+    step > 4 && r(112, 26, 138, 92, '#84CDF6') + '<circle cx="181" cy="62" r="17" fill="#22122B"/><path d="M147 118c0-23 16-32 34-32s34 9 34 32z" fill="#22122B"/>', step > 5 && r(12, 130, 50, 44, '#FF9EC6') + r(71, 130, 50, 44, '#F6D93B') + r(130, 130, 50, 44, '#A6E3C6') + r(189, 130, 50, 44, '#84CDF6')];
+  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 174">${parts.filter(Boolean).join('')}</svg>`)}`;
+};
 const FILES = [['Document', 1, 88], ['Stylesheet', 4, 64], ['Script', 46, 34], ['Image', 22, 92], ['Font', 4, 32], ['Other', 18, 5]];
 const requests = FILES.flatMap(([resourceType, count, kb], t) => Array.from({ length: count }, (_, i) => {
   const start = t === 0 ? 0 : 280 + t * 90 + i * 62;
-  return { resourceType, transferSize: kb * 1000 * (0.6 + ((i * 7) % 9) / 10), networkRequestTime: start, networkEndTime: start + 90 + ((i * 53) % 340), url: resourceType === 'Script' && i % 2 ? `https://${['reviews', 'chat', 'popups', 'loyalty'][i % 4]}.widgets.example/part-${i}.js` : `https://${HOST}/cdn/shop/${resourceType.toLowerCase()}-${i}` };
+  return { resourceType, transferSize: kb * 1000 * (0.6 + ((i * 7) % 9) / 10), networkRequestTime: start, networkEndTime: start + 90 + ((i * 53) % 340), url: resourceType === 'Script' && i % 2 ? `https://${['reviews', 'chat', 'popups', 'booking'][i % 4]}.widgets.example/part-${i}.js` : `https://${HOST}/assets/${resourceType.toLowerCase()}-${i}` };
 }));
 
-function speed(store, strategy) {
-  const fast = strategy === 'desktop' ? 0.45 : 1, n = (v) => ({ numericValue: v * fast });
+// What the test browser would flag on the homepage.
+const found = (id, title, details) => ({ [id]: { id, title, score: 0, scoreDisplayMode: 'binary', details: { items: details } } });
+const faint = (nodeLabel, selector, has, text, behind) => ({ node: { nodeLabel, selector, explanation: `Element has insufficient color contrast of ${has} (foreground color: ${text}, background color: ${behind}, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1` } });
+const FOUND = {
+  ...found('color-contrast', 'Background and foreground colors do not have a sufficient contrast ratio.', [
+    faint('Open today until 6 pm', 'header > p.hours', 2.8, '#9a9aa5', '#ffffff'), faint('From 12 for a puncture', 'li.price > small', 2.8, '#9a9aa5', '#ffffff'), faint('Prices include parts', 'section.prices > p.note', 2.8, '#9a9aa5', '#ffffff'),
+    faint('Book a repair', 'a.button.yellow', 1.9, '#ffffff', '#f0b429'), faint('See all guides', 'a.button.yellow', 1.9, '#ffffff', '#f0b429'), faint('Registered in England', 'footer > small', 3.4, '#6f7f95', '#1d2a3c')]),
+  ...found('button-name', 'Buttons do not have an accessible name', [{ node: { nodeLabel: '', selector: 'header > button.menu', snippet: '<button class="menu">' } }]),
+  ...found('label', 'Form elements do not have associated labels', [{ node: { nodeLabel: '', selector: 'form.newsletter > input', snippet: '<input type="email" name="email">' } }]),
+  ...found('target-size', 'Touch targets do not have sufficient size or spacing.', [['Instagram', 18], ['Facebook', 18], ['Terms', 16]].map(([nodeLabel, px]) => ({ node: { nodeLabel, selector: `footer a.${nodeLabel.toLowerCase()}`, explanation: `Target has insufficient size (${px}px by ${px}px, should be at least 24px by 24px)` } }))),
+  ...found('errors-in-console', 'Browser errors were logged to the console', [{ description: 'TypeError: Cannot read properties of null (reading \'classList\')', sourceLocation: { url: `https://${HOST}/assets/menu.js` } }]),
+  ...found('image-delivery-insight', 'Improve image delivery', [['workshop.jpg', 610], ['team.jpg', 240], ['guides-banner.png', 130]].map(([name, kb]) => ({ url: `https://${HOST}/img/${name}`, wastedBytes: kb * 1000 }))),
+};
+
+function speed(site, strategy) {
+  const draw = strategy === 'desktop' ? wideScreen : screen, fast = strategy === 'desktop' ? 0.45 : 1, n = (v) => ({ numericValue: v * fast });
   const spread = (a, b) => [{ proportion: a }, { proportion: b }, { proportion: 1 - a - b }];
   const refs = (score, ids = []) => ({ score, auditRefs: ids.map((id) => ({ id })) });
   return {
@@ -50,14 +63,14 @@ function speed(store, strategy) {
     } },
     lighthouseResult: {
       lighthouseVersion: 'example',
-      categories: { performance: refs(strategy === 'desktop' ? 0.81 : 0.46, ['unused-javascript', 'render-blocking']), accessibility: refs(0.88, ['image-alt']), 'best-practices': refs(0.92), seo: refs(0.97) },
+      categories: { performance: refs(strategy === 'desktop' ? 0.81 : 0.46, ['unused-javascript', 'render-blocking']), accessibility: refs(0.78, ['color-contrast', 'button-name', 'label', 'target-size', 'image-alt']), 'best-practices': refs(0.92, ['errors-in-console']), seo: refs(0.97) },
       audits: {
         'first-contentful-paint': n(2100), 'largest-contentful-paint': n(4600), 'cumulative-layout-shift': { numericValue: 0.04 }, 'total-blocking-time': n(780), 'speed-index': n(4900),
         metrics: { details: { items: [{ timeToFirstByte: 610 * fast }] } }, 'total-byte-weight': { numericValue: requests.reduce((s, r) => s + r.transferSize, 0) },
-        'network-requests': { details: { items: requests } }, 'screenshot-thumbnails': { details: { items: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => ({ data: screen(i) })) } }, 'final-screenshot': { details: { data: screen(8) } },
+        'network-requests': { details: { items: requests } }, 'screenshot-thumbnails': { details: { items: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => ({ data: draw(i) })) } }, 'final-screenshot': { details: { data: draw(8) } },
         'lcp-breakdown-insight': { details: { items: [{ type: 'table', items: [['timeToFirstByte', 610], ['resourceLoadDelay', 1380], ['resourceLoadDuration', 1150], ['elementRenderDelay', 1460]].map(([subpart, duration]) => ({ subpart, duration })) }, { type: 'node', selector: 'section.hero > div.hero__media > img', snippet: '<img src="hero.jpg" loading="lazy" class="hero__image">' }] } },
-        'third-parties-insight': { details: { items: [['Reviews widget', 410, 380], ['Live chat', 350, 610], ['Pop-up forms', 240, 290], ['Loyalty points', 130, 180], ['Ad tracking', 90, 140]].map(([entity, mainThreadTime, kb]) => ({ entity, mainThreadTime, transferSize: kb * 1000 })) } },
-        'unused-javascript': { id: 'unused-javascript', title: 'Reduce unused JavaScript', score: 0, displayValue: 'Est savings of 540 KiB' }, 'render-blocking': { id: 'render-blocking', title: 'Render-blocking requests', score: 0, displayValue: 'Est savings of 620 ms' }, 'image-alt': { id: 'image-alt', title: 'Image elements do not have `[alt]` attributes', score: 0 },
+        'third-parties-insight': { details: { items: [['Reviews widget', 410, 380], ['Live chat', 350, 610], ['Pop-up forms', 240, 290], ['Booking form', 130, 180], ['Ad tracking', 90, 140]].map(([entity, mainThreadTime, kb]) => ({ entity, mainThreadTime, transferSize: kb * 1000 })) } },
+        ...FOUND, 'unused-javascript': { id: 'unused-javascript', title: 'Reduce unused JavaScript', score: 0, displayValue: 'Est savings of 540 KiB', details: { items: [['reviews', 210], ['chat', 190], ['popups', 110]].map(([name, kb]) => ({ url: `https://${name}.widgets.example/app.js`, wastedBytes: kb * 1000 })) } }, 'render-blocking': { id: 'render-blocking', title: 'Render-blocking requests', score: 0, displayValue: 'Est savings of 620 ms' }, 'image-alt': { id: 'image-alt', title: 'Image elements do not have `[alt]` attributes', score: 0 },
       },
     },
   };
@@ -87,9 +100,10 @@ export function sampleHistory() {
 
 export const sampleApi = {
   async page(host, path) {
-    return { status: 200, url: `https://${HOST}${path}`, ms: 340, text: path.startsWith('/products.json') ? JSON.stringify({ products }) : page(path) };
+    return { status: 200, url: `https://${HOST}${path}`, ms: 340, robots: '', headers: { hsts: true, frame: false, nosniff: true, referrer: false }, text: path === '/robots.txt' ? 'User-agent: *\nAllow: /' : page(path) };
   },
-  links: async (host, paths) => paths.map((path) => ({ path, status: ['/pages/summer-sale', '/policies/shipping-policy'].includes(path) ? 404 : 200 })),
+  links: async (host, paths) => paths.map((path) => ({ path, status: path !== '/winter-offer' && (PAGES[path] || LINKS.some(([href]) => href === path)) ? 200 : 404 })),
+  secure: async () => ({ upgrades: true }),
   speed: async (host, strategy) => speed(host, strategy),
   history: async () => sampleHistory(),
 };

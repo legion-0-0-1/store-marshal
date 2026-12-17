@@ -62,7 +62,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('submit', (e) => {
   if (e.defaultPrevented || !e.target.matches('.ask')) return;
   e.preventDefault();
-  go(`/check?store=${encodeURIComponent(new FormData(e.target).get('store'))}`);
+  go(`/check?site=${encodeURIComponent(new FormData(e.target).get('site'))}`);
 });
 addEventListener('popstate', () => { if (location.pathname + location.search !== shown) go(location.href, { push: false }); });
 

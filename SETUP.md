@@ -64,14 +64,14 @@ Run this with your own address at the end:
 
     npm run setup -- https://store-marshal.YOUR-NAME.workers.dev
 
-It checks that the site opens, can read a Shopify store and can reach Google. Then run a full check of a store in your browser.
+It checks that the site opens, can read other websites and can reach Google. Then run a full check in your browser.
 
-If "It can read Shopify stores" fails, Shopify may be turning away requests that come from Cloudflare.
-This can't be tested before the site is live. Try two or three other stores first, because some block every tool like this.
+Some large sites, such as Amazon and Booking.com, block every tool like this. If a check says a site is blocking automated visits, try another one.
 
 ## 5. Later: your own domain and ads
 
 1. Buy a domain anywhere, then add it under **Settings**, **Domains & Routes** in the Cloudflare project.
+   Then put the new address in `site` in `public/js/config.js`, run `npm run build` and push, so link previews and search engines use it.
 2. Wait until people use the site, then apply at https://adsense.google.com.
 3. Once approved, fill in `adsense` in `public/js/config.js` (the client number and two slot numbers), run `npm run build` and push.
    This also writes `ads.txt` and updates the privacy page.
@@ -83,4 +83,4 @@ To see where ads will go, run the site on your computer and open http://localhos
 ## Free limits
 
 Cloudflare's free plan allows 100,000 server requests a day, and pages, images and styles don't count towards that.
-One store check uses about 15. If you go over, checks stop until the next day. You aren't charged.
+One check uses about 18. If you go over, checks stop until the next day. You aren't charged.

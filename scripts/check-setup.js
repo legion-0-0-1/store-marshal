@@ -16,7 +16,7 @@ const reason = (text, api) => /API_KEY_INVALID|API key not valid/i.test(text) ? 
 console.log('\nOn this computer');
 if (!key) line('todo', 'Google key', 'Create it and paste it into .env (SETUP.md, part 1).');
 else {
-  const crux = await get(`https://chromeuxreport.googleapis.com/v1/records:queryHistoryRecord?key=${encodeURIComponent(key)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ origin: 'https://www.shopify.com', formFactor: 'PHONE', metrics: ['largest_contentful_paint'] }) });
+  const crux = await get(`https://chromeuxreport.googleapis.com/v1/records:queryHistoryRecord?key=${encodeURIComponent(key)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ origin: 'https://www.wikipedia.org', formFactor: 'PHONE', metrics: ['largest_contentful_paint'] }) });
   line(crux.ok ? 'ok' : 'todo', 'Real visitor history (Chrome UX Report API)', crux.ok ? '' : reason(crux.text, 'Chrome UX Report API'));
   console.log('       Testing the speed test, which takes up to a minute.');
   const psi = await get(`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https%3A%2F%2Fexample.com%2F&key=${encodeURIComponent(key)}`);
@@ -34,9 +34,9 @@ else {
   line(site.ok && site.text.includes('Store Marshal') ? 'ok' : 'todo', `${live} opens`, site.ok ? '' : 'Look at the latest build in Cloudflare for an error.');
   if (site.ok) {
     const ask = (path) => get(`${live}/api/${path}`, { headers: { 'sec-fetch-site': 'same-origin' } });
-    const store = await ask('page?store=www.allbirds.com&path=%2F'), seen = Number(store.headers?.get('x-audit-status'));
-    line(seen === 200 ? 'ok' : 'todo', 'It can read Shopify stores', seen === 200 ? '' : `The test store answered ${seen || store.status}. Shopify may be turning away requests from the hosting provider. Try another store on the site to be sure.`);
-    const past = await ask('history?store=www.shopify.com');
+    const page = await ask('page?site=example.com&path=%2F'), seen = Number(page.headers?.get('x-audit-status'));
+    line(seen === 200 ? 'ok' : 'todo', 'It can read other websites', seen === 200 ? '' : `The test page answered ${seen || page.status}. Try a check on the site itself to be sure.`);
+    const past = await ask('history?site=www.wikipedia.org');
     let said = '';
     try { said = JSON.parse(past.text).error ?? ''; } catch { /* not our own message */ }
     line(past.ok ? 'ok' : 'todo', 'It can reach Google with your key', past.ok ? '' : `${said} Add PSI_KEY as a secret in Cloudflare (SETUP.md, part 3).`);

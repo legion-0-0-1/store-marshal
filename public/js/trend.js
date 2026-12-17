@@ -46,10 +46,10 @@ export function trendChart(device, key, { live = true, view = 'p75' } = {}) {
 
   const final = data.p75.findLast((v) => v !== null), start = data.p75.find((v) => v !== null);
   const box = h('div', { class: 'trend-box', role: 'img', tabindex: live && '0', 'aria-label': `${m.name}: ${m.format(start)} in the week to ${day(weeks[0], true)}, ${m.format(final)} in the week to ${day(weeks.at(-1), true)}. ${WAY[direction(data.p75, key).way]}.` }, plot);
-  const reset = () => { summary.replaceChildren('Four weeks to ', ...[show(n - 1)].flat(2)); plot.querySelector?.('.probe')?.setAttribute('hidden', ''); };
+  const reset = () => { summary.replaceChildren('Latest point, the four weeks up to ', ...[show(n - 1)].flat(2)); plot.querySelector?.('.probe')?.setAttribute('hidden', ''); };
   if (live) {
     let at = n - 1;
-    const move = (i) => { at = Math.max(0, Math.min(n - 1, i)); summary.replaceChildren('Four weeks to ', ...[show(at)].flat(2)); plot.at?.(at); };
+    const move = (i) => { at = Math.max(0, Math.min(n - 1, i)); summary.replaceChildren('The four weeks up to ', ...[show(at)].flat(2)); plot.at?.(at); };
     box.addEventListener('pointermove', (e) => { const r = box.getBoundingClientRect(); move(Math.round(((e.clientX - r.left) / r.width) * (n - 1))); });
     box.addEventListener('pointerleave', reset);
     box.addEventListener('blur', reset);

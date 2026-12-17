@@ -16,6 +16,10 @@
 #count { color: var(--soft); font-weight: 600; }
 #run .actions { margin-bottom: 20px; } .button.plain { background: none; color: var(--ink); border-color: transparent; text-decoration: underline; text-underline-offset: .2em; } #ready { margin-top: 22px; }
 .clock { padding-bottom: 18px; background: linear-gradient(var(--act), var(--act)) 0 100% / calc(var(--done, 0) * 100%) 6px no-repeat, linear-gradient(var(--line), var(--line)) 0 100% / 100% 6px no-repeat; transition: background-size .5s var(--move); }
+/* Google sends nothing back until its test ends, so the unfinished part of the bar moves instead of filling. */
+.clock { position: relative; } .waiting .clock::after { content: ''; position: absolute; inset: auto 0 0 calc(var(--done, 0) * 100%); height: 6px; background: linear-gradient(90deg, transparent, var(--act), transparent) 0 0 / 45% 100% no-repeat; animation: hunt 1.5s ease-in-out infinite alternate; }
+@keyframes hunt { to { background-position: 100% 0; } }
+.tests { margin: -8px 0 26px; max-width: 34em; } .tests div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; padding: 9px 0; border-bottom: 1px solid var(--line); } .tests dt { font-weight: 700; } .tests dd { color: var(--soft); font-weight: 600; }
 #run .lead { margin-top: 18px; min-height: 2.9em; max-width: 28em; }
 .check .site-foot { justify-content: flex-start; } .check .site-foot p { display: none; }
 .storey[data-state=busy] .storey-sub::after { content: ''; display: inline-block; width: 1.2em; text-align: left; animation: dots 1.2s steps(4) infinite; overflow: hidden; vertical-align: bottom; }

@@ -1,4 +1,4 @@
-// Builds elements without innerHTML, so text from a store can never run as code here.
+// Builds elements without innerHTML, so text from a checked site can never run as code here.
 const SVG = 'http://www.w3.org/2000/svg';
 
 function fill(el, props, children) {
@@ -15,7 +15,7 @@ function fill(el, props, children) {
 export const h = (tag, props, ...children) => fill(document.createElement(tag), props, children);
 export const svg = (tag, props, ...children) => fill(document.createElementNS(SVG, tag), props, children);
 
-export const storeLink = (host, item) => {
+export const siteLink = (host, item) => {
   try {
     const u = new URL(item.url ?? item.path, `https://${host}`);
     return /^https?:$/.test(u.protocol) && !u.hostname.endsWith('.example') ? u.href : null;

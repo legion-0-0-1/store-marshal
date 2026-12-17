@@ -1,12 +1,12 @@
 // Every download is made in the browser from the report on screen. Nothing is uploaded.
-import { h, remember, storeLink } from './dom.js';
+import { h, remember, siteLink } from './dom.js';
 import { byPriority } from './engine/audit.js';
-import { FLOORS, CHECKS, LEVELS } from './engine/checks.js';
-import { PAGES, floorPage, detail, storeName, niceDate } from './floors.js';
+import { FLOORS, CHECKS, LEVELS, SOURCES } from './engine/checks.js';
+import { PAGES, floorPage, detail, siteName, niceDate } from './floors.js';
 import { isProblem } from './figures.js';
 import { config } from './config.js';
 
-const fileName = (report) => `${storeName(report)} store report ${new Date(report.checkedAt).toLocaleDateString('sv-SE')}`;
+const fileName = (report) => `${siteName(report)} website report ${new Date(report.checkedAt).toLocaleDateString('sv-SE')}`;
 
 function save(name, type, text) {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -17,11 +17,11 @@ function save(name, type, text) {
 // Spreadsheets run cells that start with these characters as formulas, so they are made plain text.
 const cell = (v) => { const s = String(v ?? ''); return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replaceAll('"', '""')}"`; };
 export function toCsv(report) {
-  const rows = [['Store', 'Floor', 'Check', 'Rating', 'Result', 'Finding', 'Item', 'Address', 'Note']];
+  const rows = [['Website', 'Floor', 'Check', 'Rating', 'Result', 'Measured from', 'Finding', 'Item', 'Address', 'Note', 'Element']];
   for (const r of report.results) {
-    const base = [storeName(report), FLOORS.find((f) => f.id === r.area).name, r.name, LEVELS[r.status], r.value, r.headline];
-    if (r.items?.length) for (const i of r.items) rows.push([...base, i.label, storeLink(report.host, i) ?? '', i.note]);
-    else rows.push([...base, '', '', '']);
+    const base = [siteName(report), FLOORS.find((f) => f.id === r.area).name, r.name, LEVELS[r.status], r.value, SOURCES[r.source] ?? 'Public pages', r.headline];
+    if (r.items?.length) for (const i of r.items) rows.push([...base, i.label, siteLink(report.host, i) ?? '', i.note, i.code ?? '']);
+    else rows.push([...base, '', '', '', '']);
   }
   return `﻿${rows.map((r) => r.map(cell).join(',')).join('\r\n')}`;
 }
@@ -40,7 +40,7 @@ async function toHtml(report, mode, by) {
   for (const f of floors) f.classList.remove('sweep');
   const bad = byPriority(report.results).filter(isProblem);
   doc.body.append(...floors, bad.length ? h('section', { class: 'details' }, h('h1', {}, mode === 'dev' ? 'How to fix each one' : 'What to do about each one'), bad.map((r) => detail(report, r.id, mode, { limit: 12 }))) : '',
-    h('p', { class: 'closing' }, `${report.example ? 'Example report for a made-up store. ' : ''}Made with Store Marshal on ${niceDate(report.checkedAt)} from ${CHECKS.length} fixed checks of public pages. Speed: ${report.speed ? (report.speed.mobile.source === 'local' ? 'Lighthouse lab test' : 'Google PageSpeed Insights') : 'not measured'}. Lab results vary a little between runs.`,
+    h('p', { class: 'closing' }, `${report.example ? 'Example report for a made-up business. ' : ''}Made with Store Marshal on ${niceDate(report.checkedAt)} from ${CHECKS.length} fixed checks of public pages. Speed: ${report.speed?.mobile ? (report.speed.mobile.source === 'local' ? 'Lighthouse lab test' : 'Google PageSpeed Insights') : 'not measured'}. Lab results vary a little between runs.`,
       // Left out when someone puts their own name on the report.
       !by && h('span', {}, ' Need a developer? ', h('a', { href: config.owner.contact }, `Contact ${config.owner.alias} (${config.owner.name})`), ', who made Store Marshal.')));
   return doc;
@@ -78,6 +78,10 @@ export function downloadDialog(dialog, report, mode) {
   const by = h('input', { type: 'text', maxlength: 80, autocomplete: 'organization', placeholder: 'Your name or business' });
   by.value = remember.get('by') ?? '';
   const error = h('p', { class: 'error', role: 'alert' }), name = fileName(report);
+  // Starts with whatever is on screen, but a developer may well be sending this to the owner.
+  const reader = h('fieldset', { class: 'reader' }, h('legend', {}, 'Written for'), [['owner', 'Business owner', 'Steps in plain words'], ['dev', 'Developer', 'Technical advice and code']].map(([id, title, about]) =>
+    h('label', {}, h('input', { type: 'radio', name: 'reader', value: id, checked: id === mode }), h('span', {}, title, h('small', {}, about)))));
+  const chosen = () => reader.querySelector(':checked').value;
   const choice = (title, about, work) => h('button', { type: 'button', onclick: async () => {
     error.textContent = '';
     remember.set('by', by.value.trim());
@@ -87,10 +91,11 @@ export function downloadDialog(dialog, report, mode) {
     h('button', { type: 'button', class: 'close', 'aria-label': 'Close', onclick: () => dialog.close() }, '✕'),
     h('h2', { id: 'download-title' }, 'Download report'),
     h('label', {}, 'Prepared by (optional)', by),
+    reader,
     h('div', { class: 'formats' },
-      choice('PDF', `One page per floor, written for a ${mode === 'dev' ? 'developer' : 'business owner'}. Choose “Save as PDF” in the print window.`, (who) => print(report, mode, who)),
-      choice('Web page', 'One file that opens in any browser.', async (who) => save(`${name}.html`, 'text/html', serialise(await toHtml(report, mode, who)))),
-      choice('Spreadsheet', 'Every finding with the products and pages affected (CSV).', () => save(`${name}.csv`, 'text/csv', toCsv(report))),
+      choice('PDF', 'One page per floor. Choose “Save as PDF” in the print window.', (who) => print(report, chosen(), who)),
+      choice('Web page', 'One file that opens in any browser.', async (who) => save(`${name}.html`, 'text/html', serialise(await toHtml(report, chosen(), who)))),
+      choice('Spreadsheet', 'Every finding with the pages and elements affected (CSV).', () => save(`${name}.csv`, 'text/csv', toCsv(report))),
       choice('Raw data', 'Everything measured, for other tools (JSON).', () => save(`${name}.json`, 'application/json', toJson(report)))),
     error);
   dialog.showModal();

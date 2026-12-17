@@ -76,7 +76,7 @@
 
 @media (max-width: 900px) {
   .hero, .feel, .past, .two, .beyond, .faq, .hire { grid-template-columns: minmax(0, 1fr); }
-  .hero { min-height: 0; } .hero h1 { font-size: clamp(3.2rem, 14vw, 6rem); } .hero-copy main { padding-block: 28px 40px; }
+  .hero { min-height: 0; } .hero h1 { font-size: clamp(3.2rem, 16.4vw, 9.2rem); } .hero .lead { max-width: 38em; } .hero .ask { max-width: none; } .hero-copy main { padding-block: 28px 40px; }
   .hero-building { height: 600px; } .feel-copy { padding-right: var(--edge); } .past-chart { min-height: 0; } .hire-copy { padding-bottom: 0; } .hire-lift { width: 170px; }
   .leaves { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding: 20px 0 0; margin-top: 28px; }
   .leaves li { flex: 0 0 62vw; max-width: 270px; scroll-snap-align: start; } .leaf { height: 380px; }

@@ -3,9 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Store Marshal: free Shopify store audit</title>
-  <meta name="description" content="Check any Shopify store’s Core Web Vitals, products, search listing and trust pages, and see what to fix first.">
+  <title>Store Marshal: free website audit</title>
+  <meta name="description" content="Check any website’s speed, accessibility, search listing and security, and see what to fix first.">
   <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://store-marshal.legion-webdev.workers.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Store Marshal">
+  <meta property="og:title" content="Store Marshal: free website audit">
+  <meta property="og:description" content="Check any website’s speed, accessibility, search listing and security, and see what to fix first.">
+  <meta property="og:url" content="https://store-marshal.legion-webdev.workers.dev/">
+  <meta property="og:image" content="https://store-marshal.legion-webdev.workers.dev/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Store Marshal: a building with one coloured floor for each part of a website check">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,12 +34,12 @@
   <div id="view" class="home">
   <div class="hero">
     <div class="hero-copy">
-      <header class="site-head"><a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M16.0 4.0L20.1 11.4L28.4 13.0L22.6 19.1L23.6 27.5L16.0 23.9L8.4 27.5L9.4 19.1L3.6 13.0L11.9 11.4Z"/></g><g fill="currentColor"><circle cx="16.0" cy="4.0" r="2.1"/><circle cx="28.4" cy="13.0" r="2.1"/><circle cx="23.6" cy="27.5" r="2.1"/><circle cx="8.4" cy="27.5" r="2.1"/><circle cx="3.6" cy="13.0" r="2.1"/></g><path class="tick" d="M11.6 17.4l3.2 3.2 5.8-6.6" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Store Marshal</a><nav aria-label="Main"><a href="/check">Check a store</a><a href="/checks">What we check</a><a href="/#developer">Need a developer?</a></nav></header>
+      <header class="site-head"><a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M16.0 4.0L20.1 11.4L28.4 13.0L22.6 19.1L23.6 27.5L16.0 23.9L8.4 27.5L9.4 19.1L3.6 13.0L11.9 11.4Z"/></g><g fill="currentColor"><circle cx="16.0" cy="4.0" r="2.1"/><circle cx="28.4" cy="13.0" r="2.1"/><circle cx="23.6" cy="27.5" r="2.1"/><circle cx="8.4" cy="27.5" r="2.1"/><circle cx="3.6" cy="13.0" r="2.1"/></g><path class="tick" d="M11.6 17.4l3.2 3.2 5.8-6.6" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Store Marshal</a><nav aria-label="Main"><a href="/check">Check a website</a><a href="/checks">What we check</a><a href="/#developer">Need a developer?</a></nav></header>
       <main id="main">
-        <h1>Get your store in order</h1>
-        <p class="lead">Store Marshal inspects any Shopify store floor by floor and shows you what’s slow, broken or missing, with the steps to fix it.</p>
-        <form class="ask" action="/check"><label class="sr" for="hero-store">Store address</label><div class="field"><input id="hero-store" name="store" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourstore.com" required><button class="button big" type="submit">Check store</button></div></form>
-        <p class="hint">Free, with no sign-up and nothing to install. Or <a href="/report?store=example">look at an example report</a>.</p>
+        <h1>Get your website in order</h1>
+        <p class="lead">Store Marshal inspects any website floor by floor and shows you what’s slow, broken or missing, with the steps to fix it.</p>
+        <form class="ask" action="/check"><label class="sr" for="hero-site">Website address</label><div class="field"><input id="hero-site" name="site" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yoursite.com" required><button class="button big" type="submit">Check site</button></div></form>
+        <p class="hint">Free, with no sign-up and nothing to install. Or <a href="/report?site=example">look at an example report</a>.</p>
       </main>
     </div>
     <div class="hero-building" id="building"></div>
@@ -36,8 +47,8 @@
 
   <section class="feel" aria-labelledby="feel-title">
     <div class="feel-copy">
-      <h2 id="feel-title">Feel what a slow store feels like</h2>
-      <p>These are Google’s three Core Web Vitals. Drag the slider, then try to shop.</p>
+      <h2 id="feel-title">Feel what a slow website feels like</h2>
+      <p>These are Google’s three Core Web Vitals. Drag the slider, then try to buy the bag.</p>
       <div id="feel-controls"></div>
     </div>
     <div class="feel-side" id="feel-phone"></div>
@@ -46,8 +57,8 @@
   <section class="past" aria-labelledby="past-title">
     <div class="past-copy">
       <h2 id="past-title">Google has been timing your visitors</h2>
-      <p>Chrome measures how pages load for people who really visit, and Google publishes the results for stores with enough traffic. Store Marshal puts up to 40 weeks of it in your report, so you can see the week things changed.</p>
-      <p class="quiet-note">This chart is an example from a made-up store.</p>
+      <p>Chrome measures how pages load for people who really visit, and Google publishes the results for sites with enough traffic. Store Marshal puts up to 40 weeks of it in your report, so you can see the week things changed.</p>
+      <p class="quiet-note">This chart is an example from a made-up business.</p>
     </div>
     <div id="trend" class="past-chart"></div>
   </section>
@@ -61,13 +72,10 @@
     <div class="two-dev">
       <h2>Code for the developer</h2>
       <p>Find the LCP element, then load it early. Never lazy-load it, and serve a size that fits the viewport.</p>
-      <pre tabindex="0"><code>{{ section.settings.image
-  | image_url: width: 1600
-  | image_tag:
-    loading: 'eager',
-    fetchpriority: 'high',
-    sizes: '100vw',
-    widths: '400, 800, 1200, 1600' }}</code></pre>
+      <pre tabindex="0"><code>&lt;img src=&quot;hero-800.webp&quot;
+  srcset=&quot;hero-400.webp 400w, hero-800.webp 800w, hero-1600.webp 1600w&quot;
+  sizes=&quot;100vw&quot; width=&quot;1600&quot; height=&quot;900&quot;
+  fetchpriority=&quot;high&quot; alt=&quot;&quot;&gt;</code></pre>
     </div>
   </section>
 
@@ -76,43 +84,43 @@
       <h2 id="pages-title">Present it like you made it</h2>
       <p>One topic per page, full screen if you like. Put your name on it and download it as a PDF, web page or spreadsheet. Open any floor of the example.</p>
     </div>
-    <ol class="leaves"><li><a class="leaf floor-loading" data-floor="loading" href="/report?store=example#loading"><span class="leaf-n">1</span><span class="leaf-name">Loading</span><span class="leaf-q">How long until shoppers see something?</span></a></li><li><a class="leaf floor-vitals" data-floor="vitals" href="/report?store=example#vitals"><span class="leaf-n">2</span><span class="leaf-name">Vitals</span><span class="leaf-q">Does it meet Google’s Core Web Vitals?</span></a></li><li><a class="leaf floor-visitors" data-floor="visitors" href="/report?store=example#visitors"><span class="leaf-n">3</span><span class="leaf-name">Visitors</span><span class="leaf-q">What have real shoppers been getting, week by week?</span></a></li><li><a class="leaf floor-weight" data-floor="weight" href="/report?store=example#weight"><span class="leaf-n">4</span><span class="leaf-name">Weight</span><span class="leaf-q">What does a phone have to download?</span></a></li><li><a class="leaf floor-products" data-floor="products" href="/report?store=example#products"><span class="leaf-n">5</span><span class="leaf-name">Products</span><span class="leaf-q">Does every product give people enough to decide?</span></a></li><li><a class="leaf floor-search" data-floor="search" href="/report?store=example#search"><span class="leaf-n">6</span><span class="leaf-name">Search</span><span class="leaf-q">How does the store look in search results?</span></a></li><li><a class="leaf floor-trust" data-floor="trust" href="/report?store=example#trust"><span class="leaf-n">7</span><span class="leaf-name">Trust</span><span class="leaf-q">Can a first-time buyer find what reassures them?</span></a></li></ol>
+    <ol class="leaves"><li><a class="leaf floor-loading" data-floor="loading" href="/report?site=example#loading"><span class="leaf-n">1</span><span class="leaf-name">Loading</span><span class="leaf-q">How long until visitors see something?</span></a></li><li><a class="leaf floor-vitals" data-floor="vitals" href="/report?site=example#vitals"><span class="leaf-n">2</span><span class="leaf-name">Vitals</span><span class="leaf-q">Does it meet Google’s Core Web Vitals?</span></a></li><li><a class="leaf floor-visitors" data-floor="visitors" href="/report?site=example#visitors"><span class="leaf-n">3</span><span class="leaf-name">Visitors</span><span class="leaf-q">What have real visitors been getting, week by week?</span></a></li><li><a class="leaf floor-weight" data-floor="weight" href="/report?site=example#weight"><span class="leaf-n">4</span><span class="leaf-name">Weight</span><span class="leaf-q">What does a phone have to download?</span></a></li><li><a class="leaf floor-access" data-floor="access" href="/report?site=example#access"><span class="leaf-n">5</span><span class="leaf-name">Access</span><span class="leaf-q">Can everyone read it and use it?</span></a></li><li><a class="leaf floor-search" data-floor="search" href="/report?site=example#search"><span class="leaf-n">6</span><span class="leaf-name">Search</span><span class="leaf-q">How does the site look in search and when shared?</span></a></li><li><a class="leaf floor-trust" data-floor="trust" href="/report?site=example#trust"><span class="leaf-n">7</span><span class="leaf-name">Trust</span><span class="leaf-q">Does the site feel safe, and can people reach you?</span></a></li></ol>
   </section>
 
   <section class="beyond" aria-labelledby="beyond-title">
     <div>
       <h2 id="beyond-title">A speed test stops at speed</h2>
-      <p>Store Marshal runs Google’s speed test too, then keeps going. 27 checks, each with a fixed and published limit.</p>
+      <p>Store Marshal runs Google’s speed test too, then keeps going. 34 checks, each with a fixed and published limit.</p>
       <p><a href="/checks">Read every check</a></p>
     </div>
     <div class="scroll"><table>
       <thead><tr><th>What you find out</th><th>Speed test alone</th><th>Store Marshal</th></tr></thead>
-      <tbody><tr><th>Lighthouse scores and Core Web Vitals</th><td><span class="has yes">Yes</span></td><td><span class="has yes">Yes</span></td></tr><tr><th>Which products are missing pictures or descriptions</th><td><span class="has no">No</span></td><td><span class="has yes">Yes</span></td></tr><tr><th>Search titles and product data on several product pages</th><td><span class="has no">No</span></td><td><span class="has yes">Yes</span></td></tr><tr><th>Missing store policies and dead links</th><td><span class="has no">No</span></td><td><span class="has yes">Yes</span></td></tr><tr><th>What to do, for an owner and for a developer</th><td><span class="has no">No</span></td><td><span class="has yes">Yes</span></td></tr><tr><th>A report you can hand to a client</th><td><span class="has no">No</span></td><td><span class="has yes">Yes</span></td></tr></tbody>
+      <tbody><tr><th>Lighthouse scores and Core Web Vitals</th><td><span class="has yes">Yes</span></td><td><span class="has yes">Yes</span></td></tr><tr><th>Speed for real visitors, week by week</th><td><span class="has no">No</span></td><td><span class="has yes">Yes</span></td></tr><tr><th>Titles, descriptions and headings on several pages</th><td><span class="has no">No</span></td><td><span class="has yes">Yes</span></td></tr><tr><th>Dead links, and missing contact or privacy pages</th><td><span class="has no">No</span></td><td><span class="has yes">Yes</span></td></tr><tr><th>What to do, for an owner and for a developer</th><td><span class="has no">No</span></td><td><span class="has yes">Yes</span></td></tr><tr><th>A report you can hand to a client</th><td><span class="has no">No</span></td><td><span class="has yes">Yes</span></td></tr></tbody>
     </table></div>
   </section>
 
   <section class="faq" aria-labelledby="faq-title">
     <h2 id="faq-title">Before you ask</h2>
-    <div><details name="faq"><summary>Is it really free?</summary><p>Yes. There’s no account, no trial and no paid version of the report.</p></details><details name="faq"><summary>How long does a check take?</summary><p>Usually about a minute. Most of that is the speed test, so the product, search and trust results open within seconds while it finishes.</p></details><details name="faq"><summary>Will it change anything in my store?</summary><p>No. It only reads public pages, the same ones any shopper can open. It never logs in, adds to a cart or places an order.</p></details><details name="faq"><summary>Can I check a store that isn’t mine?</summary><p>Yes, any public Shopify store. It’s useful before a client call, or to see how a competitor is doing.</p></details><details name="faq"><summary>Does it use AI?</summary><p>No. Every check is a fixed rule with a published limit, so the same store data always gives the same answer.</p></details><details name="faq"><summary>Why would some results be missing?</summary><p>Google only publishes visitor history for stores with enough Chrome traffic, and some stores block automated requests. The report says so when that happens.</p></details></div>
+    <div><details name="faq"><summary>Is it really free?</summary><p>Yes. There’s no account, no trial and no paid version of the report.</p></details><details name="faq"><summary>How long does a check take?</summary><p>Usually one to two minutes, and up to three for a heavy site. Nearly all of that is Google’s speed test, so you can open the search and trust results within seconds while it finishes.</p></details><details name="faq"><summary>Which websites does it work with?</summary><p>Any public one: shops, blogs, portfolios, news, schools, apps. It doesn’t matter what it was built with, because the checks read the same page code a browser does.</p></details><details name="faq"><summary>Will it change anything on my site?</summary><p>No. It only reads public pages, the same ones any visitor can open. It never logs in, fills in a form or places an order.</p></details><details name="faq"><summary>Can I check a site that isn’t mine?</summary><p>Yes, as long as it’s public. It’s useful before a client call, or to see how a competitor is doing.</p></details><details name="faq"><summary>Does it use AI?</summary><p>No. Every check is a fixed rule with a published limit, so the same page always gives the same answer.</p></details><details name="faq"><summary>Why would some results be missing?</summary><p>Google only publishes visitor history for sites with enough Chrome traffic, and some sites block automated requests or build their pages in the browser. The report says so when that happens.</p></details></div>
   </section>
 
   <section class="hire" id="developer" aria-labelledby="hire-title">
     <div class="hire-copy">
       <h2 id="hire-title">Need a developer?</h2>
       <p>I’m Legion, also known as Dilpreet Singh. I made Store Marshal, and I’m a web and Shopify developer. If your report turns up something you’d rather not fix yourself, tell me about it.</p>
-      <p class="actions"><a class="button big" href="https://dilpreet-singh.vercel.app/contact" target="_blank" rel="noopener">Contact Legion</a><a class="button big quiet" href="https://dilpreet-singh.vercel.app/" target="_blank" rel="noopener">See my work</a></p>
+      <p class="actions"><a class="button big" href="https://dilpreet-singh.vercel.app/contact?from=store-marshal" target="_blank" rel="noopener">Contact Legion</a><a class="button big quiet" href="https://dilpreet-singh.vercel.app/" target="_blank" rel="noopener">See my work</a></p>
     </div>
     <div class="hire-lift" id="hire-lift" aria-hidden="true"></div>
   </section>
 
   <section class="last">
-    <h2>See what your shoppers see</h2>
-    <form class="ask" action="/check"><label class="sr" for="last-store">Store address</label><div class="field"><input id="last-store" name="store" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourstore.com" required><button class="button big" type="submit">Check store</button></div></form>
+    <h2>See what your visitors see</h2>
+    <form class="ask" action="/check"><label class="sr" for="last-site">Website address</label><div class="field"><input id="last-site" name="site" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yoursite.com" required><button class="button big" type="submit">Check site</button></div></form>
   </section>
   <div id="ad"></div>
   <footer class="site-foot">
-    <p>Made and run by <a href="https://dilpreet-singh.vercel.app/" target="_blank" rel="noopener">Legion (Dilpreet Singh)</a>.<br>Independent, and not affiliated with Shopify or Google.</p>
-    <nav aria-label="Footer"><a href="/check">Check a store</a><a href="/checks">What we check</a><a href="/about">About</a><a href="/privacy">Privacy</a></nav>
+    <p>Made and run by <a href="https://dilpreet-singh.vercel.app/" target="_blank" rel="noopener">Legion (Dilpreet Singh)</a>.<br>Independent, and not affiliated with Google.</p>
+    <nav aria-label="Footer"><a href="/check">Check a website</a><a href="/checks">What we check</a><a href="/about">About</a><a href="/privacy">Privacy</a></nav>
     <label>Colours <select id="theme"><option value="system">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
   </footer>
   </div>

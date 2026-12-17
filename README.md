@@ -1,6 +1,6 @@
 # Store Marshal
 
-Checks any Shopify store's speed, products, search listing and trust pages, then shows what to fix first.
+Checks any website's speed, accessibility, search listing and security, then shows what to fix first.
 Fixed rules only: no AI and no database.
 
 ## Run it on your computer
@@ -39,15 +39,15 @@ To see where ads will appear, open http://localhost:4600/?adpreview
 | Path | Purpose |
 |---|---|
 | `public/js/engine/checks.js` | Every rule, limit and piece of advice |
-| `public/js/engine/audit.js` | Collects a store's data and runs the rules |
+| `public/js/engine/audit.js` | Collects a site's data and runs the rules |
 | `public/js/job.js`, `dock.js` | The running check and its floating bar |
 | `public/js/building.js` | The building, the lift and the waiting game |
 | `public/js/hire.js` | The "Need a developer?" offer in reports |
 | `public/js/main.js` | Moves between pages without stopping a check |
-| `src/api.js` | Fetches public store pages and Google's data safely |
+| `src/api.js` | Fetches public pages and Google's data safely |
 | `src/lighthouse.js` | Runs the speed test on your computer |
 | `server.js`, `worker.js` | Run it locally or on Cloudflare |
 | `scripts/check-setup.js` | Checks the Google key and the live site |
 | `scripts/build-pages.js` | Writes every HTML page. Edit this, not the pages |
 
-It reads public pages only, identifies itself as StoreMarshal, and stops when a store blocks it.
+It reads public pages only, identifies itself as StoreMarshal, and stops when a site blocks it.
