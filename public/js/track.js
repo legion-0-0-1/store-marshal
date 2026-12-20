@@ -5,7 +5,7 @@ import { config } from './config.js';
 
 const SKIP = 'uncounted';
 // Browsers that send Global Privacy Control or Do Not Track are never counted.
-const declined = () => navigator.globalPrivacyControl === true || navigator.doNotTrack === '1';
+export const declined = () => navigator.globalPrivacyControl === true || navigator.doNotTrack === '1';
 // The owner can switch counting off for their own browser on the stats page.
 export const counted = () => { try { return !localStorage.getItem(SKIP); } catch { return true; } };
 export const countMe = (yes) => { try { if (yes) localStorage.removeItem(SKIP); else localStorage.setItem(SKIP, '1'); } catch { /* storage is blocked */ } };

@@ -27,23 +27,28 @@ export function analyticsEngine({ account, token, fetch }) {
       method: 'POST', headers: { authorization: `Bearer ${token}` }, body: `${text} FORMAT JSON`, signal: AbortSignal.timeout(20_000),
     });
     if (!res.ok) {
-      const why = await res.text();
-      // Nothing has been counted yet, so the table doesn't exist.
-      if (/does not exist|unknown table|not found/i.test(why) && res.status < 500) throw new Error('empty');
-      throw new Error(res.status === 401 || res.status === 403 ? 'token' : 'failed');
+      const why = (await res.text()).replace(/\s+/g, ' ').slice(0, 300);
+      // Nothing has been counted yet, so the table doesn't exist. Anything else is a real problem worth showing.
+      if (new RegExp(`${DATASET}.*(does not exist|doesn't exist|unknown|not found)|(does not exist|unknown table)[^.]*${DATASET}`, 'i').test(why)) throw new Error('empty');
+      const e = new Error(res.status === 401 || res.status === 403 ? 'token' : 'failed');
+      e.detail = `Cloudflare answered ${res.status}: ${why}`;
+      throw e;
     }
     // Totals can arrive as text, so every number is made a number here.
-    return (await res.json()).data.map((row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, k === 'n' || k === 'total' ? Number(v) : v])));
+    return (await res.json()).data ?? [];
   };
+  const num = (v) => Number(v) || 0;
   return async (days) => {
     const since = `timestamp > NOW() - INTERVAL '${days}' DAY`;
-    const top = (blob) => sql(`SELECT ${blob} AS key, SUM(_sample_interval) AS n FROM ${DATASET} WHERE ${since} AND blob1 = 'view' GROUP BY key ORDER BY n DESC LIMIT 12`);
+    const top = async (blob) => (await sql(`SELECT ${blob} AS label, SUM(_sample_interval) AS hits FROM ${DATASET} WHERE ${since} AND blob1 = 'view' GROUP BY label ORDER BY hits DESC LIMIT 12`)).map((r) => ({ key: r.label, n: num(r.hits) }));
     try {
       const [totals, daily, from, country, device] = await Promise.all([
-        sql(`SELECT blob1 AS name, blob2 AS detail, SUM(_sample_interval) AS n, SUM(_sample_interval * double1) AS total FROM ${DATASET} WHERE ${since} GROUP BY name, detail`),
-        sql(`SELECT toStartOfInterval(timestamp, INTERVAL '1' DAY) AS day, blob1 AS name, SUM(_sample_interval) AS n FROM ${DATASET} WHERE ${since} AND blob1 IN ('view', 'check_start', 'report_ready') GROUP BY day, name ORDER BY day`),
+        sql(`SELECT blob1 AS event_name, blob2 AS event_detail, SUM(_sample_interval) AS hits, SUM(_sample_interval * double1) AS value_sum FROM ${DATASET} WHERE ${since} GROUP BY event_name, event_detail`)
+          .then((rows) => rows.map((r) => ({ name: r.event_name, detail: r.event_detail, n: num(r.hits), total: num(r.value_sum) }))),
+        sql(`SELECT toStartOfInterval(timestamp, INTERVAL '1' DAY) AS bucket, blob1 AS event_name, SUM(_sample_interval) AS hits FROM ${DATASET} WHERE ${since} AND blob1 IN ('view', 'check_start', 'report_ready') GROUP BY bucket, event_name ORDER BY bucket`)
+          .then((rows) => rows.map((r) => ({ day: String(r.bucket).slice(0, 10), name: r.event_name, n: num(r.hits) }))),
         top('blob4'), top('blob5'), top('blob6')]);
-      return { totals, daily: daily.map((d) => ({ ...d, day: String(d.day).slice(0, 10) })), from, country, device };
+      return { totals, daily, from, country, device };
     } catch (e) {
       if (e.message === 'empty') return EMPTY;
       throw e;

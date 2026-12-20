@@ -401,7 +401,7 @@ test('stats are read from Cloudflare with the account token, and an empty datase
   const asked = [];
   const query = analyticsEngine({ account: 'acc1', token: 'tok', fetch: async (url, init) => {
     asked.push({ url, auth: init.headers.authorization, sql: init.body });
-    return Response.json({ meta: [], data: /AS day/.test(init.body) ? [{ day: '2026-12-20 00:00:00', name: 'view', n: '4' }] : /blob1 AS name/.test(init.body) ? [{ name: 'view', detail: 'home', n: '4', total: '0' }] : [{ key: 'google.com', n: '3' }], rows: 1 });
+    return Response.json({ meta: [], data: /AS bucket/.test(init.body) ? [{ bucket: '2026-12-20 00:00:00', event_name: 'view', hits: '4' }] : /AS event_detail/.test(init.body) ? [{ event_name: 'view', event_detail: 'home', hits: '4', value_sum: '0' }] : [{ label: 'google.com', hits: 3 }], rows: 1 });
   } });
   const out = await query(7);
   assert.equal(asked.length, 5);
@@ -413,4 +413,10 @@ test('stats are read from Cloudflare with the account token, and an empty datase
   assert.deepEqual((await empty(7)).totals, []);
   const refused = analyticsEngine({ account: 'a', token: 't', fetch: async () => new Response('no', { status: 403 }) });
   await assert.rejects(refused(7), /token/);
+  // A mistake in the query or a wrong account must show up, not look like an empty week.
+  const broken = analyticsEngine({ account: 'a', token: 't', fetch: async () => new Response('Syntax error near "key"', { status: 422 }) });
+  await assert.rejects(broken(7), (e) => e.message === 'failed' && /422: Syntax error near "key"/.test(e.detail));
+  const api = createApi({ fetch, stats: { key: 'a-long-secret-key', query: broken } });
+  const said = await (await api(new Request('https://site.test/api/stats', { headers: { 'sec-fetch-site': 'same-origin', authorization: 'Bearer a-long-secret-key' } }))).json();
+  assert.match(said.error, /Cloudflare answered 422: Syntax error/);
 });

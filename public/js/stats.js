@@ -2,7 +2,7 @@
 import { h } from './dom.js';
 import { bar } from './figures.js';
 import { FLOORS } from './engine/checks.js';
-import { counted, countMe } from './track.js';
+import { counted, countMe, declined } from './track.js';
 
 const KEY = 'statsKey';
 const RANGES = [[1, 'Today'], [7, '7 days'], [30, '30 days'], [90, '90 days']];
@@ -57,6 +57,8 @@ export function mount(view, { signal }) {
   let days = 7, key = store.get();
 
   me.checked = counted();
+  // The browser's own privacy setting wins over the box, so say so rather than leave the owner wondering.
+  if (declined()) me.closest('p').after(h('p', { class: 'fine' }, 'This browser asks websites not to track it (Do Not Track or Global Privacy Control), so it is never counted, whatever the box says.'));
   me.addEventListener('change', () => countMe(me.checked), { signal });
 
   async function load() {

@@ -176,7 +176,9 @@ export function createApi({ fetch, checkHost = async () => {}, psiKey = '', ligh
     if (!sameKey((request.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, ''), counts.key)) return json({ error: 'That stats key isn’t right.' }, 401);
     const days = [1, 7, 30, 90].includes(Number(params.get('days'))) ? Number(params.get('days')) : 7;
     try { return json({ days, ...(await counts.query(days)) }); } catch (e) {
-      return json({ error: e.message === 'token' ? 'Cloudflare turned down the API token. Check that it has Account Analytics: Read.' : 'The stats didn’t load. Try again in a minute.' }, 502);
+      // Only the owner sees this, so Cloudflare's own words are passed on to make the problem easy to fix.
+      const said = e.detail ? ` ${e.detail}` : '';
+      return json({ error: e.message === 'token' ? `Cloudflare turned down the API token or account ID. Check that CF_ACCOUNT_ID is right and the token has Account Analytics: Read.${said}` : `The stats didn’t load.${said || ' Try again in a minute.'}` }, 502);
     }
   }
 
