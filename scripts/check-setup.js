@@ -21,6 +21,7 @@ else {
   console.log('       Testing the speed test, which takes up to a minute.');
   const psi = await get(`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https%3A%2F%2Fexample.com%2F&key=${encodeURIComponent(key)}`);
   line(psi.ok ? 'ok' : 'todo', 'Speed test (PageSpeed Insights API)', psi.ok ? '' : reason(psi.text, 'PageSpeed Insights API'));
+  line(config.analytics.cloudflareToken ? 'ok' : 'off', config.analytics.cloudflareToken ? 'Cloudflare Web Analytics is on' : 'Cloudflare Web Analytics is off. It’s optional (SETUP.md, part 6).');
 }
 const contact = await get(config.owner.contact);
 line(contact.ok ? 'ok' : 'todo', `Developer offer: ${config.owner.contact}`, contact.ok ? '' : 'That page didn\'t open. Check owner.contact in public/js/config.js.');
@@ -40,6 +41,9 @@ else {
     let said = '';
     try { said = JSON.parse(past.text).error ?? ''; } catch { /* not our own message */ }
     line(past.ok ? 'ok' : 'todo', 'It can reach Google with your key', past.ok ? '' : `${said} Add PSI_KEY as a secret in Cloudflare (SETUP.md, part 3).`);
+    // A made-up key: the answer only says whether the stats page is set up.
+    const stats = await get(`${live}/api/stats`, { headers: { 'sec-fetch-site': 'same-origin', authorization: 'Bearer not-the-key' } });
+    line(stats.status === 401 ? 'ok' : 'off', stats.status === 401 ? 'The stats page is set up' : 'The stats page isn’t set up yet. It’s optional (SETUP.md, part 6).');
   }
 }
 console.log('');

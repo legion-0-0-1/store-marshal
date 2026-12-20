@@ -59,7 +59,7 @@ ${body}
 </body>
 </html>
 `;
-const textPage = (title, description, body, path) => shell({ path, title: `${title} | Store Marshal`, description, body: `  ${header}
+const textPage = (title, description, body, path, cls) => shell({ path, cls, title: `${title} | Store Marshal`, description, body: `  ${header}
   <main id="main" class="page">
 ${body}
   </main>
@@ -247,6 +247,11 @@ const about = textPage('About', 'What Store Marshal is, how it works and what it
 <p>A check makes about 40 requests for public pages and loads the homepage twice in a test browser, as a phone and as a computer, and only when someone asks for it. Store Marshal never logs in, fills in a form or places an order. Its page requests identify themselves as “StoreMarshal”, and if your site blocks them, the check stops.</p>
 ${contact}`, '/about');
 
+const { counter, cloudflareToken } = config.analytics, counting = counter || cloudflareToken;
+const countingText = counting ? `<h2>Counting visits</h2>
+<p>We count visits and what people do here, such as how many checks start and finish and which downloads people choose, to see what works and what doesn’t.${cloudflareToken ? ' We use Cloudflare Web Analytics and our own counter.' : ''} ${cloudflareToken ? 'Neither uses' : 'It doesn’t use'} cookies or stores anything on your device, and ${cloudflareToken ? 'neither records' : 'it doesn’t record'} the address you check, your IP address or anything else that tells you apart from other visitors.</p>
+<p>What we keep is the page or action, the site that sent you (its name only), your country and whether you use a phone, tablet or computer. ${cloudflareToken ? 'Cloudflare Web Analytics also measures how fast our pages load for you. ' : ''}Counts are kept for three months.</p>
+<p>If your browser sends Global Privacy Control or Do Not Track, we don’t count you at all.</p>` : '';
 const privacy = textPage('Privacy', 'What Store Marshal collects and what it doesn’t.', `
 <h1>Privacy</h1>
 <p class="lead">You don’t need an account, and we don’t keep your reports.</p>
@@ -255,19 +260,31 @@ const privacy = textPage('Privacy', 'What Store Marshal collects and what it doe
 <p>Our hosting provider processes your IP address to deliver the site and to limit misuse.</p>
 <h2>On your device</h2>
 <p>Your browser holds the finished report until you close the tab. It also remembers your colour choice, your reading mode, your best lift score and the “Prepared by” name if you use them. They stay on your device.</p>
+${countingText}
 <h2>Fonts</h2>
 <p>The typefaces load from Google Fonts, so Google receives your IP address when the page opens. Reports saved as a web page also load them from there.</p>
 ${publisher ? `<h2>Ads</h2>
 <p>This site shows ads from Google AdSense. Third-party vendors, including Google, use cookies to show ads based on your visits to this and other websites. You can turn off personalised ads in <a href="https://adssettings.google.com">Google’s Ads Settings</a>, or read <a href="https://policies.google.com/technologies/partner-sites">how Google uses data from sites that use its services</a>.</p>
-<p>Where the law requires it, we ask for your consent first. Downloaded reports contain no ads.</p>` : '<h2>Ads and tracking</h2><p>This site has no ads, analytics or tracking cookies.</p>'}
+<p>Where the law requires it, we ask for your consent first. Downloaded reports contain no ads.</p>` : counting ? '<h2>Ads</h2><p>This site has no ads and no tracking cookies.</p>' : '<h2>Ads and tracking</h2><p>This site has no ads, analytics or tracking cookies.</p>'}
 ${contact}`, '/privacy');
+
+// Private: only opens with the stats key, and stays out of search results.
+const stats = textPage('Visitor stats', 'What Store Marshal’s own counter saw.', `
+<h1>Visitor stats</h1>
+<p class="lead">What Store Marshal’s own counter saw. Each step is a total, so it shows where people stop, not who they are.</p>
+<form id="stats-key" class="stats-key"><label for="stats-key-input">Stats key</label><div class="field"><input id="stats-key-input" type="password" autocomplete="current-password" required><button class="button" type="submit">Show stats</button></div></form>
+<div id="stats-range" class="toggle" role="group" aria-label="Time range" hidden></div>
+<p id="stats-said" class="fine" role="status"></p>
+<div id="stats-out"></div>
+<p class="stats-me"><label><input id="count-me" type="checkbox"> Count my own visits in this browser</label></p>
+<p class="fine">For visitors, pages, countries and devices, open Web Analytics in your Cloudflare dashboard.</p>`, undefined, 'stats');
 
 const missing = textPage('Page not found', 'This page doesn’t exist.', `
 <h1>This floor doesn’t exist</h1>
 <p class="lead">The address may be mistyped, or the page may have moved.</p>
 <p><a class="button big" href="/check">Check a website</a></p>`);
 
-const files = { index: home, check, report, checks, about, privacy, 404: missing };
+const files = { index: home, check, report, checks, about, privacy, stats, 404: missing };
 await Promise.all([
   ...Object.entries(files).map(([name, html]) => writeFile(out(`${name}.html`), html)),
   publisher ? writeFile(out('ads.txt'), `google.com, ${publisher}, DIRECT, f08c47fec0942fa0\n`) : rm(out('ads.txt'), { force: true }),

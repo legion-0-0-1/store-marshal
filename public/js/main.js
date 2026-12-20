@@ -4,8 +4,10 @@ import { calm } from './dom.js';
 import { mount as home } from './home.js';
 import { mount as check } from './check.js';
 import { mount as report } from './report.js';
+import { mount as stats } from './stats.js';
+import { track, pageName, startCounting } from './track.js';
 
-const PAGES = { home, check, report };
+const PAGES = { home, check, report, stats };
 const view = document.getElementById('view'), doors = document.querySelector('.doors');
 let control = null, shown = location.pathname + location.search, trip = 0;
 
@@ -17,6 +19,7 @@ function begin() {
   document.dispatchEvent(new Event('newpage'));
   moveDock(location.pathname + location.search);
   PAGES[view.className]?.(view, { signal: control.signal, go });
+  if (view.className !== 'stats') track('view', pageName());
 }
 
 // options.doors closes the lift doors, changes page, then opens them.
@@ -66,5 +69,6 @@ document.addEventListener('submit', (e) => {
 });
 addEventListener('popstate', () => { if (location.pathname + location.search !== shown) go(location.href, { push: false }); });
 
+startCounting();
 setUpDock(document.getElementById('dock'));
 begin();

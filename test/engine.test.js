@@ -366,3 +366,51 @@ test('knows which files belong to a site', () => {
   for (const url of ['https://widget.io/a.js', 'https://notsite.com/a.js', 'https://www.googletagmanager.com/gtm.js']) assert.equal(isOwn(url, 'www.site.com'), false, url);
   assert.equal(isOwn('https://other.co.uk/a.js', 'www.site.co.uk'), false);
 });
+
+test('the counter keeps plain words only and refuses made-up events', async () => {
+  const { toPoint } = await import('../src/stats.js');
+  assert.deepEqual(toPoint({ name: 'download', detail: 'PDF<script>', value: 12.6, page: 'report', from: 'google.com', device: 'phone' }, 'GB'),
+    { blobs: ['download', 'PDFscript', 'report', 'google.com', 'GB', 'phone'], doubles: [12.6], indexes: ['download'] });
+  assert.equal(toPoint({ name: 'anything' }), null);
+  assert.equal(toPoint({ name: 'view', value: 'lots' }).doubles[0], 0);
+});
+
+test('the server counts events and opens stats only with the key', async () => {
+  const { memoryStore } = await import('../src/stats.js');
+  const counts = memoryStore();
+  const api = createApi({ fetch: async () => new Response(''), record: counts.record, stats: { key: 'a-long-secret-key', query: counts.query } });
+  const send = (body, headers = { 'sec-fetch-site': 'same-origin' }) => api(new Request('https://site.test/api/event', { method: 'POST', body, headers }));
+  assert.equal((await send(JSON.stringify({ name: 'check_start' }))).status, 204);
+  assert.equal((await send(JSON.stringify({ name: 'report_ready', value: 30 }))).status, 204);
+  assert.equal((await send(JSON.stringify({ name: 'report_ready', value: 50 }))).status, 204);
+  assert.equal((await send('{"name":"made_up"}')).status, 400);
+  assert.equal((await send('not json')).status, 400);
+  assert.equal((await send(JSON.stringify({ name: 'view' }), { 'sec-fetch-site': 'cross-site' })).status, 403);
+  assert.equal((await api(new Request('https://site.test/api/event', { headers: { 'sec-fetch-site': 'same-origin' } }))).status, 405);
+  const ask = (key) => api(new Request('https://site.test/api/stats?days=30', { headers: { 'sec-fetch-site': 'same-origin', authorization: `Bearer ${key}` } }));
+  assert.equal((await ask('a-long-secret-ke')).status, 401);
+  assert.equal((await ask('')).status, 401);
+  const data = await (await ask('a-long-secret-key')).json();
+  assert.equal(data.days, 30);
+  assert.deepEqual(data.totals.find((t) => t.name === 'report_ready'), { name: 'report_ready', detail: '', n: 2, total: 80 });
+  assert.equal((await createApi({ fetch })(new Request('https://site.test/api/stats', { headers: { 'sec-fetch-site': 'same-origin' } }))).status, 503);
+});
+
+test('stats are read from Cloudflare with the account token, and an empty dataset is not an error', async () => {
+  const { analyticsEngine } = await import('../src/stats.js');
+  const asked = [];
+  const query = analyticsEngine({ account: 'acc1', token: 'tok', fetch: async (url, init) => {
+    asked.push({ url, auth: init.headers.authorization, sql: init.body });
+    return Response.json({ meta: [], data: /AS day/.test(init.body) ? [{ day: '2026-12-20 00:00:00', name: 'view', n: '4' }] : /blob1 AS name/.test(init.body) ? [{ name: 'view', detail: 'home', n: '4', total: '0' }] : [{ key: 'google.com', n: '3' }], rows: 1 });
+  } });
+  const out = await query(7);
+  assert.equal(asked.length, 5);
+  assert.ok(asked.every((a) => a.url === 'https://api.cloudflare.com/client/v4/accounts/acc1/analytics_engine/sql' && a.auth === 'Bearer tok' && /store_marshal_events WHERE timestamp > NOW\(\) - INTERVAL '7' DAY/.test(a.sql) && a.sql.endsWith('FORMAT JSON')));
+  assert.deepEqual(out.totals, [{ name: 'view', detail: 'home', n: 4, total: 0 }]);
+  assert.deepEqual(out.daily, [{ day: '2026-12-20', name: 'view', n: 4 }]);
+  assert.deepEqual(out.from, [{ key: 'google.com', n: 3 }]);
+  const empty = analyticsEngine({ account: 'a', token: 't', fetch: async () => new Response('Table store_marshal_events does not exist', { status: 422 }) });
+  assert.deepEqual((await empty(7)).totals, []);
+  const refused = analyticsEngine({ account: 'a', token: 't', fetch: async () => new Response('no', { status: 403 }) });
+  await assert.rejects(refused(7), /token/);
+});

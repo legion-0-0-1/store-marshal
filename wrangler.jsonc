@@ -4,5 +4,7 @@
   "compatibility_date": "2026-06-01",
   "assets": { "directory": "./public", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] },
   // About five full audits a minute for each visitor.
+  // Counts visits and actions for the private stats page. Created by itself on the first count.
+  "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "store_marshal_events" }],
   "ratelimits": [{ "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 90, "period": 60 } }]
 }

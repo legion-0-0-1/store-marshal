@@ -6,6 +6,8 @@ const AGENT = 'Mozilla/5.0 (compatible; StoreMarshal/1.0; website audit)';
 const READABLE = /^(?:text\/(?:html|plain|xml)|application\/(?:xhtml\+xml|xml|rss\+xml))\b/i;
 const MAX_BYTES = 8_000_000;
 
+import { toPoint } from './stats.js';
+
 class Refused extends Error {
   constructor(message, status = 400) { super(message); this.status = status; }
 }
@@ -26,7 +28,16 @@ function siteUrl(host, path) {
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 
 // `lighthouse` is optional: a function that runs the test on this machine when there is no Google key.
-export function createApi({ fetch, checkHost = async () => {}, psiKey = '', lighthouse }) {
+// Compares the whole key every time, so the time taken says nothing about how much of a guess was right.
+function sameKey(given, key) {
+  const a = new TextEncoder().encode(given), b = new TextEncoder().encode(key);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < b.length; i++) diff |= (a[i] ?? 0) ^ b[i];
+  return diff === 0 && b.length > 0;
+}
+
+// `record` keeps one counted event. `stats` is { key, query(days) } for the private stats page.
+export function createApi({ fetch, checkHost = async () => {}, psiKey = '', lighthouse, record, stats: counts }) {
   // Redirects are followed by hand so that every hop gets the same safety check.
   async function visit(url, method = 'GET') {
     const signal = AbortSignal.timeout(20_000);
@@ -149,18 +160,39 @@ export function createApi({ fetch, checkHost = async () => {}, psiKey = '', ligh
     return new Response(`{"phone":${phone},"desktop":${desktop},"all":${all}}`, { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
   }
 
-  const routes = { '/api/page': page, '/api/links': links, '/api/secure': secure, '/api/speed': speed, '/api/history': history };
+  // One thing a visitor did, sent by the browser. Bad events are dropped quietly; nobody needs telling.
+  async function event(params, signal, request) {
+    const text = await request.text();
+    let point = null;
+    try { point = text.length <= 1000 && toPoint(JSON.parse(text), request.cf?.country ?? ''); } catch { /* not an event */ }
+    if (!point) return json({ error: 'Not an event.' }, 400);
+    try { await record?.(point); } catch { /* counting must never break the site */ }
+    return new Response(null, { status: 204 });
+  }
+
+  // The counts for the private stats page, for the owner's key only.
+  async function stats(params, signal, request) {
+    if (!counts?.key) return json({ error: 'The stats page isn’t set up yet. SETUP.md, part 6, explains how.' }, 503);
+    if (!sameKey((request.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, ''), counts.key)) return json({ error: 'That stats key isn’t right.' }, 401);
+    const days = [1, 7, 30, 90].includes(Number(params.get('days'))) ? Number(params.get('days')) : 7;
+    try { return json({ days, ...(await counts.query(days)) }); } catch (e) {
+      return json({ error: e.message === 'token' ? 'Cloudflare turned down the API token. Check that it has Account Analytics: Read.' : 'The stats didn’t load. Try again in a minute.' }, 502);
+    }
+  }
+
+  const routes = { '/api/page': page, '/api/links': links, '/api/secure': secure, '/api/speed': speed, '/api/history': history, '/api/stats': stats };
+  const posts = { '/api/event': event };
 
   return async function handle(request) {
     const url = new URL(request.url);
-    const route = routes[url.pathname];
+    const route = routes[url.pathname] ?? posts[url.pathname];
     if (!route) return json({ error: 'Not found.' }, 404);
-    if (request.method !== 'GET') return json({ error: 'Not allowed.' }, 405);
+    if (request.method !== (posts[url.pathname] ? 'POST' : 'GET')) return json({ error: 'Not allowed.' }, 405);
     // Keeps other websites from using this as their own free proxy.
     const site = request.headers.get('sec-fetch-site');
     if (site !== 'same-origin') return json({ error: 'Open the site to run a check.' }, 403);
     try {
-      return await route(url.searchParams, request.signal);
+      return await route(url.searchParams, request.signal, request);
     } catch (e) {
       if (e instanceof Refused) return json({ error: e.message }, e.status);
       return json({ error: e.name === 'TimeoutError' ? 'The site took too long to answer.' : 'We couldn’t reach that site over a secure connection. Check the address and try again.' }, 502);

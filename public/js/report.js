@@ -8,6 +8,7 @@ import { sampleReport, sampleApi } from './sample.js';
 import { offer } from './hire.js';
 import { isProblem } from './figures.js';
 import { ad } from './ads.js';
+import { track } from './track.js';
 import { h, svg, calm, remember } from './dom.js';
 
 const $ = (id) => document.getElementById(id);
@@ -110,6 +111,7 @@ function begin(report, signal) {
     moving?.finish();
     const old = main.querySelector('.floor'), next = page(id);
     here = id;
+    track('floor', id);
     main.append(next);
     for (const b of lift.querySelectorAll('button')) b.toggleAttribute('aria-current', b.dataset.id === id);
     lift.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -150,10 +152,10 @@ function begin(report, signal) {
   drawer.addEventListener('click', (e) => { if (e.target === drawer) drawer.close(); });
 
   const openDownload = () => downloadDialog($('download'), report, state.mode);
-  function setMode(mode) { state.mode = mode; remember.set('mode', mode); redraw(); }
+  function setMode(mode) { state.mode = mode; remember.set('mode', mode); track('mode', mode); redraw(); }
   function tools() {
     $('tools').replaceChildren(...[toggle('Explain for', [['owner', 'Business owner'], ['dev', 'Developer']], state.mode, setMode),
-      document.fullscreenEnabled && h('button', { type: 'button', class: 'button quiet present', onclick: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()) }, document.fullscreenElement ? 'Exit full screen' : 'Present'),
+      document.fullscreenEnabled && h('button', { type: 'button', class: 'button quiet present', onclick: () => { if (document.fullscreenElement) document.exitFullscreen(); else { track('present'); document.documentElement.requestFullscreen(); } } }, document.fullscreenElement ? 'Exit full screen' : 'Present'),
       h('button', { type: 'button', class: 'button', onclick: openDownload }, 'Download')].filter(Boolean));
   }
   document.addEventListener('fullscreenchange', tools, { signal });

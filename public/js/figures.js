@@ -14,7 +14,7 @@ const figure = (title, note, ...body) => h('figure', { class: 'fig' }, h('figcap
 const part = (text) => { try { const u = new URL(text); return (u.pathname.split('/').filter(Boolean).pop() || u.host) + (u.search ? '?…' : ''); } catch { return text; } };
 
 // A plain bar on a shared scale, with its name and value written out.
-const bar = ({ name, sub, value, share, tone, limit }) => h('li', { class: `bar ${tone ? `is-${tone}` : ''}` },
+export const bar = ({ name, sub, value, share, tone, limit }) => h('li', { class: `bar ${tone ? `is-${tone}` : ''}` },
   h('span', { class: 'bar-name' }, name, sub && h('small', {}, sub)),
   h('span', { class: 'bar-track' }, h('i', { vars: { '--w': `${Math.max(0.4, share * 100)}%` } }), limit !== undefined && h('b', { vars: { '--at': `${limit * 100}%` }, title: 'Good limit' })),
   h('span', { class: 'bar-value' }, value));

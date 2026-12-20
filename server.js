@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { Readable } from 'node:stream';
 import { createApi } from './src/api.js';
 import { lighthouse } from './src/lighthouse.js';
+import { memoryStore } from './src/stats.js';
 
 const PUBLIC = fileURLToPath(new URL('./public', import.meta.url));
 const PORT = Number(process.env.PORT) || 4600;
@@ -24,7 +25,17 @@ async function checkHost(host) {
   }
 }
 
-const api = createApi({ fetch, checkHost, psiKey: process.env.PSI_KEY, lighthouse });
+// Counts are kept in memory here. Open /stats with the key "local", or STATS_KEY if .env has one.
+const counts = memoryStore();
+const api = createApi({ fetch, checkHost, psiKey: process.env.PSI_KEY, lighthouse, record: counts.record, stats: { key: process.env.STATS_KEY || 'local', query: counts.query } });
+
+const readBody = (req) => new Promise((done, fail) => {
+  let text = '';
+  req.setEncoding('utf8');
+  req.on('data', (part) => { text += part; if (text.length > 4000) req.destroy(); });
+  req.on('end', () => done(text));
+  req.on('error', fail);
+});
 
 async function serveFile(pathname, res) {
   let path = decodeURIComponent(pathname);
@@ -46,7 +57,8 @@ createServer(async (req, res) => {
     if (!url.pathname.startsWith('/api/')) return await serveFile(url.pathname, res);
     const gone = new AbortController();
     res.on('close', () => gone.abort());
-    const out = await api(new Request(url, { method: req.method, signal: gone.signal, headers: { 'sec-fetch-site': req.headers['sec-fetch-site'] ?? '' } }));
+    const body = req.method === 'POST' ? await readBody(req) : undefined;
+    const out = await api(new Request(url, { method: req.method, body, signal: gone.signal, headers: { 'sec-fetch-site': req.headers['sec-fetch-site'] ?? '', authorization: req.headers.authorization ?? '' } }));
     res.writeHead(out.status, Object.fromEntries(out.headers));
     if (!out.body) return res.end();
     Readable.fromWeb(out.body).on('error', () => res.destroy()).pipe(res);

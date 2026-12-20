@@ -5,6 +5,7 @@ import { FLOORS, CHECKS, LEVELS, SOURCES } from './engine/checks.js';
 import { PAGES, floorPage, detail, siteName, niceDate } from './floors.js';
 import { isProblem } from './figures.js';
 import { config } from './config.js';
+import { track } from './track.js';
 
 const fileName = (report) => `${siteName(report)} website report ${new Date(report.checkedAt).toLocaleDateString('sv-SE')}`;
 
@@ -85,7 +86,7 @@ export function downloadDialog(dialog, report, mode) {
   const choice = (title, about, work) => h('button', { type: 'button', onclick: async () => {
     error.textContent = '';
     remember.set('by', by.value.trim());
-    try { await work(by.value.trim()); dialog.close(); } catch (e) { error.textContent = e.message || 'The download didn’t work. Try again.'; }
+    try { await work(by.value.trim()); track('download', title); dialog.close(); } catch (e) { error.textContent = e.message || 'The download didn’t work. Try again.'; }
   } }, title, h('small', {}, about));
   dialog.replaceChildren(
     h('button', { type: 'button', class: 'close', 'aria-label': 'Close', onclick: () => dialog.close() }, '✕'),

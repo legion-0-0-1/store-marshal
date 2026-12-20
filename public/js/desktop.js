@@ -2,6 +2,7 @@
 // rather than to a page, so it carries on while people read the report.
 import { readSpeed, withVisitors, AuditError } from './engine/audit.js';
 import { createClient, saveReport } from './client.js';
+import { track } from './track.js';
 
 const listeners = new Set();
 export const onDesktop = (fn, signal) => { listeners.add(fn); signal?.addEventListener('abort', () => listeners.delete(fn)); };
@@ -26,7 +27,12 @@ export function startDesktop(host) {
   const mine = desktop = { host, control, status: 'running', began: Date.now(), usual: USUAL, result: null, error: '' };
   createClient(control.signal).speed(host, 'desktop').then((raw) => ({ status: 'done', result: readSpeed(raw) }))
     .catch((e) => ({ status: 'failed', error: e instanceof AuditError ? e.message : 'The computer test didn’t finish.' }))
-    .then((end) => { if (desktop === mine) { Object.assign(mine, end); tell(); } });
+    .then((end) => {
+      if (desktop !== mine) return;
+      Object.assign(mine, end);
+      track(end.status === 'done' ? 'computer_ready' : 'computer_failed', '', (Date.now() - mine.began) / 1000);
+      tell();
+    });
   tell();
 }
 

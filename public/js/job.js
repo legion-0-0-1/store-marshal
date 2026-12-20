@@ -5,6 +5,12 @@ import { FLOORS, CHECKS } from './engine/checks.js';
 import { createClient, saveReport } from './client.js';
 import { isProblem } from './figures.js';
 import { desktop, startDesktop, stopDesktop, addDesktop, onDesktop } from './desktop.js';
+import { track } from './track.js';
+
+// Sorts a failure into a few plain reasons for the stats page, without the address.
+const why = (message) => [[/blocking|Too many/i, 'Site blocks automated visits'], [/returned error|took too long|secure connection|redirects/i, 'Site didn’t answer'], [/web page/i, 'Not a web page'],
+  [/lost the connection/i, 'Visitor lost connection'], [/limit|busy|key/i, 'Google test limit or key'], [/./, 'Other']].find(([test]) => test.test(message))[1];
+const secondsSince = (t) => (Date.now() - t) / 1000;
 
 const listeners = new Set();
 export const onJob = (fn, signal) => { listeners.add(fn); signal?.addEventListener('abort', () => listeners.delete(fn)); };
@@ -27,6 +33,7 @@ export function startJob(input) {
     floors: Object.fromEntries(FLOORS.map((f) => [f.id, { left: CHECKS.filter((c) => c.area === f.id).length, known: 0, problems: 0, blanks: 0 }])),
   };
   note(host);
+  track('check_start');
   const hear = (e) => {
     if (job !== mine) return;
     if (e.type === 'site') {
@@ -51,10 +58,13 @@ export function startJob(input) {
     if (report.speed?.mobile.source === 'local' && desktop?.status === 'running') desktop.usual = (Date.now() - desktop.began) * 2;
     if (!addDesktop(report)) saveReport(report);
     Object.assign(mine, { status: 'done', report, ended: Date.now() });
+    track('report_ready', '', secondsSince(mine.began));
+    if (report.speedError) track('speed_failed', why(report.speedError));
   }, (e) => {
     if (job !== mine) return;
     stopDesktop();
     Object.assign(mine, { status: 'failed', error: e instanceof AuditError ? e.message : 'Something went wrong during the check. Try again.', ended: Date.now() });
+    track('check_failed', why(mine.error), secondsSince(mine.began));
   }).then(() => { if (job === mine) { note(null); tell(); } });
   tell();
   return mine;

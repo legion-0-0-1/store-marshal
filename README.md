@@ -44,8 +44,9 @@ To see where ads will appear, open http://localhost:4600/?adpreview
 | `public/js/building.js` | The building, the lift and the waiting game |
 | `public/js/hire.js` | The "Need a developer?" offer in reports |
 | `public/js/main.js` | Moves between pages without stopping a check |
-| `src/api.js` | Fetches public pages and Google's data safely |
+| `src/api.js` | Fetches public pages and Google's data safely, and counts visits for the private stats page |
 | `src/lighthouse.js` | Runs the speed test on your computer |
+| `src/stats.js` | The visit counter and the queries behind the private stats page |
 | `server.js`, `worker.js` | Run it locally or on Cloudflare |
 | `scripts/check-setup.js` | Checks the Google key and the live site |
 | `scripts/build-pages.js` | Writes every HTML page. Edit this, not the pages |
